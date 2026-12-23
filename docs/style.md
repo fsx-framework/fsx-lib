@@ -4,7 +4,7 @@ The design kit: colours, sizes and web components for a package's own page.
 
 For the owner's accent colour and scrollbars, add `client_script '@fsx_lib/modules/style/theme.lua'` to the manifest and `import 'fsx-lib/theme.js'` to the page. `pageAccent(colour)` from the same file gives the page a colour of its own. In Lua, `exports.fsx_lib:getTheme()` returns the owner's colours.
 
-For parts of a HUD the player can move and resize, add `client_script '@fsx_lib/modules/style/layout.lua'`. In the page, import from `fsx-lib/layout.js`: `applyPlace(el, place)` puts an element at a [position](configuration.md#positions), and `watchLayout(list, onEdit)` tells the settings menu where the elements are.
+For parts of a HUD that a layout editor of yours can move and resize, add `client_script '@fsx_lib/modules/style/layout.lua'`. In the page, import from `fsx-lib/layout.js`: `applyPlace(el, place)` puts an element at a [position](configuration.md#positions), and `watchLayout(list, onEdit)` tells that editor where the elements are.
 
 ## Using the kit in your package's page
 

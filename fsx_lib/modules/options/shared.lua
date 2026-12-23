@@ -13,9 +13,9 @@
 --   1. `default` in settings.json
 --   2. the server's file, settings.cfg:
 --        setr fsx:<resource>:<key> "<value>"
---   3. on a client, the player's own choice in the /settings menu
---      (fsx_settings), for settings with `"player": true` only. It is kept
---      on the player's computer and never reaches the server.
+--   3. on a client, the player's own choice in a settings menu, for
+--      settings with `"player": true` only. It is kept on the player's
+--      computer and never reaches the server.
 -- The owner keeps a player setting for the server with
 --   setr fsx:<resource>:locked "<key>, <key>"     ("*" locks every one)
 -- The result is written into Config when the package starts and again when
@@ -274,7 +274,7 @@ local function start()
     readFile()
     if CLIENT then
         readChoices()
-        -- The /settings menu's way in: nil reads, { key, value } chooses,
+        -- A settings menu's way in: nil reads, { key, value } chooses,
         -- { key } goes back to the server's value, { all = true } drops all.
         exports('playerSettings', function(change)
             if type(change) == 'table' and (change.all == true or type(change.key) == 'string') then

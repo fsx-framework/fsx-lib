@@ -12,9 +12,9 @@ Load only what you use, in this order. On the server, after `@fsx_core/server/sd
 |---|---|---|---|
 | 1 | `@fsx_lib/modules/ui/server.lua` | | |
 | 2 | `@fsx_lib/modules/base/shared.lua` | | |
-| 3 | `@fsx_lib/modules/base/server.lua` | ui, base/shared | `profile.read` |
+| 3 | `@fsx_lib/modules/base/server.lua` | ui, base/shared | `profile.read`; `groups.read` for `member` and `onDuty` |
 | 4 | `@fsx_lib/modules/calls/server.lua` | | `operation.read`, `operation.resolve` |
-| 5 | `@fsx_lib/modules/items/server.lua` | calls | `inventory.read`, `inventory.take`, `inventory.grant` as used |
+| 5 | `@fsx_lib/modules/items/server.lua` | calls | `profile.read`, `inventory.read`; `inventory.take` and `inventory.grant` as used |
 | 6 | `@fsx_lib/modules/levels/server.lua` | base, calls | `data.read`, `data.write` |
 | 7 | `@fsx_lib/modules/pay/server.lua` | base, calls; levels for level bonuses | `money.pay` |
 | 8 | `@fsx_lib/modules/workvehicles/server.lua` | base, calls | `money.charge`, `money.pay` |
@@ -57,9 +57,9 @@ On the client, after `@fsx_core/client/sdk.lua` and `@fsx_core/client/lib.lua`:
 | `entity(netId, entityType?)` | The entity of a network ID (1 person, 2 vehicle, 3 object), or `nil` |
 | `entityReach(src, entity)` | Metres from the player to an entity in the same bucket |
 | `vehicleOf(src)` | The vehicle the player sits in, and whether they drive it |
-| `member(src, groups, minGrade?, duty?)` | Whether the player is in one of the groups, and on duty when `duty` is true |
+| `member(src, groups, minGrade?, duty?)` | Whether the player is in one of the groups, and on duty in it as their primary job when `duty` is true |
 | `onDuty(groups)` | How many players are on duty in those groups |
-| `alert(service, data, kind?, src?)` | Alerts police or medics: `data = { x, y, z, text, code? }`. Also raises the server event `<package>:alert` |
+| `alert(service, data, kind?, src?)` | Tells dispatch scripts: `data = { x, y, z, text, code? }`. See [Events for other scripts](#events-for-other-scripts) |
 | `skill(src, difficulty, keys?, minStageMs?, timeoutMs?)` | Whether the player passed a skill check. The client needs `handleSkill` |
 | `keep(...)` | For the SDK's `on` and `register`: stops it with the package |
 
@@ -209,14 +209,15 @@ local refund, code = FSXWorkVehicles.giveBack(source, returnSpot)
 |---|---|
 | `FSXWorkVehicles.lend(src, spec)` | `spec = { model, at, deposit?, plate?, trailer? = { model, at } }`. Its record, or `nil` and a code |
 | `FSXWorkVehicles.giveBack(src, at)` | Takes it back near `at`. The deposit paid back, or `nil` and a code |
-| `FSXWorkVehicles.of(src)` | The record `{ entity, netId, trailer?, trailerNetId?, deposit, model, characterId }`, or `nil` |
+| `FSXWorkVehicles.of(src)` | The record `{ entity, netId, trailer?, trailerNetId?, deposit, model, plate, fuel, characterId }`, or `nil` |
 | `FSXWorkVehicles.forget(src)` | Takes it away and keeps the deposit |
 | `FSXWorkVehicles.onReturned(fn)` | Calls `fn(src)` after a return |
 
 - A player has one work vehicle at a time across every package.
 - A player who leaves, or whose vehicle is destroyed, loses the deposit. So does a player whose vehicle is out when the package stops.
-- `FSXWorkVehicles.defaults` holds `deposit` (50000), `returnRange` (25 m), `clearance` (3 m that must be free), `plate`, `warp` (seat the player in it) and `fuel`.
-- `fsx_keys` and `fsx_fuel` give it a key and fuel when they run.
+- `FSXWorkVehicles.defaults` holds `deposit` (50000), `returnRange` (25 m), `clearance` (3 m that must be free), `plate`, `warp` (seat the player in it) and `fuel` (the level for a fuel script, 0 to 100).
+- The deposit is paid back with `money.pay`, so the package needs a pay budget of at least the deposit.
+- Key and fuel scripts follow it with [events](#events-for-other-scripts).
 
 ## routes
 
@@ -485,3 +486,32 @@ exports.fsx_lib:release(source, 'fishing')
 ```
 
 Something a player has only once across every package. `claim` returns `true`, or `false` and the package that holds it. It ends with `release`, when your package stops or when the player leaves.
+
+## Events for other scripts
+
+Any key, fuel or dispatch script can follow what packages do. The library raises these events on the server:
+
+| Event | When | Data |
+|---|---|---|
+| `fsx_lib:workVehicleLent` | A player got a work vehicle | `{ source, entity, netId, trailer?, model, plate, fuel, package }` |
+| `fsx_lib:workVehicleRemoved` | Just before the vehicle is deleted, or later if it was destroyed | The same and `returned`: `false` when the player did not give it back |
+| `fsx_lib:alert` | A package called `FSXBase.alert` | `{ service, x, y, z, text, code?, kind?, source?, package }` |
+
+`<package>:alert` has the same data as `fsx_lib:alert`, for one package alone. Listen to one of the two.
+
+This connects a key and a fuel script. Put your scripts' own functions in it:
+
+```lua
+-- server
+AddEventHandler('fsx_lib:workVehicleLent', function(v)
+    exports.my_keys:give(v.source, v.plate)
+    exports.my_fuel:set(v.entity, v.fuel)
+end)
+
+AddEventHandler('fsx_lib:workVehicleRemoved', function(v)
+    exports.my_keys:take(v.source, v.plate)
+end)
+```
+
+- Use `AddEventHandler`, not `RegisterNetEvent`. With `RegisterNetEvent`, a player could send these events too.
+- When the vehicle was destroyed, `entity` no longer exists. Use `plate` or `netId` then.

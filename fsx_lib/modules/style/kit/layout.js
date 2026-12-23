@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// HUD elements the player can move and resize in the /settings editor:
+// HUD elements the player can move and resize in a layout editor:
 //   applyPlace(el, place)      put `el` where its `place` setting says
 //   watchLayout(list, onEdit)  tell the editor where the elements are
 //   glide(els, change)        let elements glide to where `change` puts them

@@ -7,7 +7,8 @@
 --
 --   server_script '@fsx_lib/modules/base/server.lua'
 --
--- Core access of the package that loads it: profile.read (group checks).
+-- Core access of the package that loads it: profile.read, and groups.read
+-- for `member` and `onDuty`.
 
 FSXKit.needs('base', 'FSXUI', 'ui/server.lua')
 
@@ -113,19 +114,27 @@ end
 
 -- ------------------------------------------------------------ groups and duty
 
+local denied = false
+
+--- The ready players of a group (FSX.players). A refused read, such as a
+--- missing groups.read, is printed once: the checks below then find nobody.
+local function groupPlayers(filter)
+    local list, err = FSX.players(filter)
+    if list then return list end
+    if not denied then
+        denied = true
+        print(('^1[%s] group checks find nobody: %s^7'):format(RES, err and (err.message or err.code) or 'no answer'))
+    end
+    return {}
+end
+
 --- Whether `src` is in one of `groups` (a list or one ID) at `minGrade` or
---- above, and on duty when `duty` is true: fsx_jobs' duty when it runs
---- (the player's primary job), else the core's (FSX.players onDuty).
+--- above, and on duty in it as their primary job when `duty` is true.
 function FSXBase.member(src, groups, minGrade, duty)
     if type(groups) == 'string' then groups = { groups } end
     for _, groupId in ipairs(groups or {}) do
-        local members = FSX.players({ group = groupId, minGrade = minGrade or 0, onDuty = duty == true and GetResourceState('fsx_jobs') ~= 'started' or nil })
-        for _, p in ipairs(members or {}) do
-            if p.source == src then
-                if not duty or GetResourceState('fsx_jobs') ~= 'started' then return true, groupId end
-                local ok, on = pcall(function() return exports.fsx_jobs:isOnDuty(src, groupId) end)
-                if ok and on == true then return true, groupId end
-            end
+        for _, p in ipairs(groupPlayers({ group = groupId, minGrade = minGrade or 0, onDuty = duty == true })) do
+            if p.source == src then return true, groupId end
         end
     end
     return false
@@ -135,7 +144,7 @@ end
 function FSXBase.onDuty(groups)
     local seen, n = {}, 0
     for _, groupId in ipairs(groups or {}) do
-        for _, p in ipairs(FSX.players({ group = groupId, onDuty = true }) or {}) do
+        for _, p in ipairs(groupPlayers({ group = groupId, onDuty = true })) do
             if not seen[p.source] then
                 seen[p.source] = true
                 n = n + 1
@@ -145,18 +154,16 @@ function FSXBase.onDuty(groups)
     return n
 end
 
---- A police alert: fsx_jobs' dispatch when it runs, and the local server
---- event `<resource>:alert` for any other dispatch script. `data = { x, y,
---- z, text, code? }`. Returns how many received it through fsx_jobs (0
---- without it).
+--- An alert for a dispatch script, such as "shop alarm" to the police:
+--- the server event `fsx_lib:alert`, the same for every package, and
+--- `<package>:alert` for this one alone. `data = { x, y, z, text, code? }`.
 function FSXBase.alert(service, data, kind, src)
-    local n = 0
-    if GetResourceState('fsx_jobs') == 'started' then
-        local ok, sent = pcall(function() return exports.fsx_jobs:dispatch(service, data) end)
-        if ok then n = FSXKit.int(sent) or 0 else print(('[%s] dispatch failed: %s'):format(RES, tostring(sent))) end
-    end
-    TriggerEvent(RES .. ':alert', { service = service, x = data.x, y = data.y, z = data.z, text = data.text, code = data.code, kind = kind, source = src })
-    return n
+    local alert = {
+        service = service, x = data.x, y = data.y, z = data.z, text = data.text, code = data.code,
+        kind = kind, source = src, package = RES,
+    }
+    TriggerEvent('fsx_lib:alert', alert)
+    TriggerEvent(RES .. ':alert', alert)
 end
 
 --- A skill check on player `src`'s client (FSX.rpc.ask `skill`,

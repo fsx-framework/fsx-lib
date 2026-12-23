@@ -70,7 +70,7 @@ A position you set wins over the one a script asks for. Notifications are the ex
 | `toast.showTime` | `false` | Show a bar with the time left |
 | `toast.max` | `5` | Most at a time in one place, 1 to 10 |
 
-Players can change these four, and `toast.place`, for themselves with the settings menu of the FSX packages. See [Players' own choices](#players-own-choices).
+Players can have their own value for these four and `toast.place`, through a [settings menu](modules.md#options) in one of your packages. See [Players' own choices](#players-own-choices).
 
 ## Keys
 
@@ -119,7 +119,7 @@ Type, size and colour of the markers in the world, for every package at once.
 
 ## Players' own choices
 
-Some settings are open to players. Their choice stays on their computer and wins over yours. To keep one for the server:
+Some settings are open to players through a settings menu in one of your packages. Their choice stays on their computer and wins over yours. To keep one for the server:
 
 ```cfg
 setr fsx:fsx_lib:locked "toast.place, toast.max"

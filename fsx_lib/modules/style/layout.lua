@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- For a package whose NUI page holds HUD elements the player may move and
--- resize in the /settings editor (fsx_settings). In the manifest:
+-- resize in a layout editor. In the manifest:
 --   client_script '@fsx_lib/modules/style/layout.lua'
 -- and in the page's module, with a `place` setting for each element:
 --   import { applyPlace, watchLayout } from 'fsx-lib/layout.js';

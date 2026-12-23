@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Where this player's toasts appear and whether they play a sound: the
--- player's choice in /settings, else the server's (settings.json,
+-- player's choice in a settings menu, else the server's (settings.json,
 -- settings.cfg). Scripts read and change them with the exports
 -- getUISettings and setUISettings.
 
@@ -51,7 +51,7 @@ RegisterNUICallback('fsx_ready', function(_, cb)
     cb({ ok = true })
 end)
 
--- While the /settings menu is open, a sample shows each change.
+-- While a settings menu is open, a sample shows each change.
 local menuOpen = false
 
 AddEventHandler('fsx_lib:settingsShown', function(on)

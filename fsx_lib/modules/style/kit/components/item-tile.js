@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // <fsx-item-tile slot-number="3" item="water" label="Water" quantity="5"
 //   weight="2500" hotkey="3" icon="water" note="$1.25"
-//   image="nui://fsx_inventory/assets/items/water.svg"
+//   image="nui://my_package/web/water.png"
 //   state="empty|pending|picked|held|target|invalid|ghost">
 // One inventory slot, a small glass cartridge: the quantity at the top
 // left, the stack's weight at the top right, an optional hotbar key cap

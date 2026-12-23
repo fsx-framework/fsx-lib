@@ -10,11 +10,17 @@
 --
 -- The vehicle is not registered to anyone. It is deleted when it comes
 -- back, when the player leaves or changes character, and when the package
--- stops. A vehicle that is gone keeps the deposit. It comes with a
--- temporary key (fsx_keys) and full fuel (fsx_fuel) when those run. A
--- trailer comes and goes with it. A player has one work vehicle at a time
--- across every package. Core access of the package that loads it:
--- profile.read, money.charge, money.pay, operation.read, operation.resolve.
+-- stops. A vehicle that is gone keeps the deposit. A trailer comes and goes
+-- with it. A player has one work vehicle at a time across every package.
+-- Core access of the package that loads it: profile.read, money.charge,
+-- money.pay, operation.read, operation.resolve.
+--
+-- Key, fuel and other scripts follow it with two server events:
+--   fsx_lib:workVehicleLent     { source, entity, netId, trailer?, model,
+--                                 plate, fuel, package }
+--   fsx_lib:workVehicleRemoved  the same and `returned`, just before the
+--                               vehicle is deleted; `returned` is false
+--                               when the player did not give it back
 
 FSXKit.needs('workvehicles', 'FSXBase', 'base/server.lua')
 FSXKit.needs('workvehicles', 'FSXCalls', 'calls/server.lua')
@@ -27,7 +33,7 @@ FSXWorkVehicles = {
         clearance = 3.0, -- metres around the spot that must be free
         plate = 'WORK', -- up to 4 letters before the player's number
         warp = true, -- seat the player in it
-        fuel = 100.0,
+        fuel = 100.0, -- the level for a fuel script, 0 to 100
     },
 }
 
@@ -48,13 +54,16 @@ local function create(model, at, kind)
     return entity and entity ~= 0 and entity or nil
 end
 
-local function optional(resource, fn)
-    if GetResourceState(resource) ~= 'started' then return end
-    local ok, problem = pcall(fn)
-    if not ok then print(('[%s] %s: %s'):format(RES, resource, tostring(problem))) end
+--- Raise `fsx_lib:<name>` about a record for other server scripts.
+local function announce(name, src, record, returnedIt)
+    TriggerEvent('fsx_lib:' .. name, {
+        source = src, entity = record.entity, netId = record.netId, trailer = record.trailer, model = record.model,
+        plate = record.plate, fuel = record.fuel, package = RES, returned = returnedIt,
+    })
 end
 
-local function remove(record)
+local function remove(src, record, returnedIt)
+    announce('workVehicleRemoved', src, record, returnedIt == true)
     for _, entity in ipairs({ record.entity, record.trailer }) do
         if DoesEntityExist(entity) then DeleteEntity(entity) end
     end
@@ -66,14 +75,14 @@ local function release(src)
 end
 
 --- Player `src`'s work vehicle: `{ entity, netId, trailer?, trailerNetId?,
---- deposit, model, characterId }`, or nil. One that no longer exists is
+--- deposit, model, plate, fuel, characterId }`, or nil. One that no longer exists is
 --- forgotten and its deposit kept.
 function FSXWorkVehicles.of(src)
     local record = bySource[src]
     if not record or record.pending then return nil end
     if DoesEntityExist(record.entity) then return record end
-    if record.trailer and DoesEntityExist(record.trailer) then DeleteEntity(record.trailer) end
     release(src)
+    remove(src, record)
     return nil
 end
 
@@ -98,10 +107,12 @@ local function spawn(src, spec, at)
     local spot = type(spec.trailer) == 'table' and FSXKit.point(spec.trailer.at)
     if spot and type(spec.trailer.model) == 'string' then trailer = create(spec.trailer.model, spot, 'trailer') end
     local plate = type(spec.plate) == 'string' and spec.plate or ('%s%04d'):format(FSXWorkVehicles.defaults.plate:sub(1, 4), src % 10000)
-    SetVehicleNumberPlateText(entity, plate:sub(1, 8))
+    plate = plate:sub(1, 8)
+    SetVehicleNumberPlateText(entity, plate)
     Entity(entity).state:set('fsx:work', RES, true)
     return {
         entity = entity, netId = NetworkGetNetworkIdFromEntity(entity), model = spec.model,
+        plate = plate, fuel = FSXWorkVehicles.defaults.fuel,
         trailer = trailer, trailerNetId = trailer and NetworkGetNetworkIdFromEntity(trailer) or nil,
     }
 end
@@ -144,8 +155,7 @@ function FSXWorkVehicles.lend(src, spec)
     end
     record.deposit, record.characterId = deposit, characterId
     bySource[src] = record
-    optional('fsx_keys', function() exports.fsx_keys:giveTempKey(src, record.entity) end)
-    optional('fsx_fuel', function() exports.fsx_fuel:setFuel(record.entity, D.fuel) end)
+    announce('workVehicleLent', src, record)
     -- the player's game does it once it has loaded the vehicle: seat.lua
     if D.warp then TriggerClientEvent('fsx_lib:seat', src, record.netId) end
     return record
@@ -164,8 +174,7 @@ function FSXWorkVehicles.giveBack(src, at)
     local actor = FSX.actor(src)
     if not actor then return nil, 'NOT_READY' end
     release(src)
-    optional('fsx_keys', function() exports.fsx_keys:removeTempKey(src, record.entity) end)
-    remove(record)
+    remove(src, record, true)
     local ok, code = refund(actor, record.deposit)
     for _, fn in ipairs(returned) do fn(src) end
     if not ok then return nil, code end
@@ -177,7 +186,7 @@ function FSXWorkVehicles.forget(src)
     local record = bySource[src]
     if not record then return end
     release(src)
-    if not record.pending then remove(record) end
+    if not record.pending then remove(src, record) end
 end
 
 FSXBase.keep(FSX.on('player.closed', function(e)
@@ -191,8 +200,8 @@ end)
 
 AddEventHandler('onResourceStop', function(name)
     if name ~= RES then return end
-    for _, record in pairs(bySource) do
-        if not record.pending then remove(record) end
+    for src, record in pairs(bySource) do
+        if not record.pending then remove(src, record) end
     end
     bySource = {}
 end)
