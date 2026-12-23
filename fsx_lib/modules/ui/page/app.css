@@ -1,0 +1,48 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * Where fsx_lib's own screens sit. The page stays transparent: no
+ * background on html or body and no color-scheme (it would black out the
+ * game). Layers never take the pointer except where a screen is.
+ */
+#textui,
+#listmenu,
+#context {
+  position: fixed;
+  z-index: var(--fsx-z-popover);
+  pointer-events: none;
+}
+
+#textui > *,
+#listmenu > *,
+#context > * {
+  pointer-events: auto;
+}
+
+#textui[data-position="right-center"] { right: var(--fsx-space-5); top: 50%; transform: translateY(-50%); }
+#textui[data-position="left-center"] { left: var(--fsx-space-5); top: 50%; transform: translateY(-50%); }
+#textui[data-position="top-center"] { top: var(--fsx-space-6); left: 50%; transform: translateX(-50%); }
+#textui[data-position="bottom-center"] { bottom: 12vh; left: 50%; transform: translateX(-50%); }
+
+#listmenu[data-position="top-left"] { top: var(--fsx-space-6); left: var(--fsx-space-6); }
+#listmenu[data-position="top-right"] { top: var(--fsx-space-6); right: var(--fsx-space-6); }
+#listmenu[data-position="bottom-left"] { bottom: var(--fsx-space-6); left: var(--fsx-space-6); }
+#listmenu[data-position="bottom-right"] { bottom: var(--fsx-space-6); right: var(--fsx-space-6); }
+
+/* The context menu sits right of centre, with room on its right for metadata. */
+#context { top: 14vh; right: 22rem; }
+
+.progress-layer { z-index: var(--fsx-z-popover); }
+.progress-layer > * { pointer-events: none; }
+.progress-layer.at-bottom { place-items: end center; padding-bottom: 10vh; }
+.progress-layer.at-middle { place-items: center; }
+
+#radial,
+#skill { z-index: var(--fsx-z-modal); }
+
+#menu,
+#modal { z-index: var(--fsx-z-modal); }
+
+#modal.top { place-items: start center; padding-top: 16vh; }
+
+/* Holds a text for the moment it takes to copy it. */
+.copy { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

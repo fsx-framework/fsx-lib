@@ -1,0 +1,92 @@
+{
+  "label": "Interface",
+  "groups": [
+    {
+      "label": "Notifications",
+      "settings": [
+        {"key": "toast.place", "type": "place", "player": true, "default": "tc", "label": "Notifications"},
+        {"key": "toast.defaultMs", "type": "number", "default": 5000, "min": 1500, "max": 15000, "step": 500, "integer": true, "unit": "ms", "player": true, "label": "Time on screen"},
+        {"key": "toast.sound", "type": "boolean", "default": true, "player": true, "label": "Sound"},
+        {"key": "toast.showTime", "type": "boolean", "default": false, "player": true, "label": "Show the time left"},
+        {"key": "toast.max", "type": "number", "default": 5, "min": 1, "max": 10, "step": 1, "integer": true, "player": true, "label": "Most at a time"}
+      ]
+    },
+    {
+      "label": "Keys",
+      "settings": [
+        {"key": "progress.cancelKey", "type": "text", "max": 24, "default": "X", "label": "Cancel an action", "help": "The default for players who have not joined yet. Everyone can change it in the game's key bindings."},
+        {"key": "radial.key", "type": "text", "max": 24, "default": "F1", "label": "Open the radial menu", "help": "The default for players who have not joined yet. Everyone can change it in the game's key bindings."}
+      ]
+    },
+    {
+      "label": "Features",
+      "settings": [
+        {"key": "radial.enabled", "type": "boolean", "default": true, "label": "Radial menu"},
+        {"key": "progress.shareProps", "type": "boolean", "default": true, "label": "Others see the prop in a player's hands"},
+        {"key": "dialog.clock", "type": "select", "default": "24", "label": "Times in forms", "options": [{"value": "24", "label": "24 hours"}, {"value": "12", "label": "AM and PM"}]},
+        {"key": "zonetool.command", "type": "text", "max": 24, "default": "zone", "label": "Command of the zone tool"},
+        {"key": "zonetool.format", "type": "select", "default": "call", "label": "What the zone tool copies", "options": [{"value": "call", "label": "The whole call"}, {"value": "table", "label": "Only the table"}]},
+        {"key": "updates.check", "type": "boolean", "default": true, "label": "Say when a newer version is out"}
+      ]
+    },
+    {
+      "label": "Look",
+      "settings": [
+        {"key": "theme.accent", "type": "colour", "default": "#cb0219", "label": "Main colour", "help": "Every FSX screen, except what has a colour of its own below."},
+        {"key": "theme.scrollbar", "type": "select", "default": "hidden", "label": "Scrollbars", "options": [{"value": "hidden", "label": "Hidden"}, {"value": "thin", "label": "Thin"}]}
+      ]
+    },
+    {
+      "label": "Colour of one item",
+      "settings": [
+        {"key": "prompt.accent", "type": "colour", "auto": true, "default": "", "label": "Key prompt"},
+        {"key": "progress.accent", "type": "colour", "auto": true, "default": "", "label": "Progress bar"},
+        {"key": "circle.accent", "type": "colour", "auto": true, "default": "", "label": "Progress circle"},
+        {"key": "skillcheck.accent", "type": "colour", "auto": true, "default": "", "label": "Skill check"},
+        {"key": "radial.accent", "type": "colour", "auto": true, "default": "", "label": "Radial menu"},
+        {"key": "contextmenu.accent", "type": "colour", "auto": true, "default": "", "label": "Context menu"},
+        {"key": "listmenu.accent", "type": "colour", "auto": true, "default": "", "label": "List menu"},
+        {"key": "menu.accent", "type": "colour", "auto": true, "default": "", "label": "Server menu"},
+        {"key": "dialog.accent", "type": "colour", "auto": true, "default": "", "label": "Forms and questions"},
+        {"key": "marker.accent", "type": "colour", "auto": true, "default": "", "label": "Markers in the world"}
+      ]
+    },
+    {
+      "label": "Markers in the world",
+      "settings": [
+        {"key": "marker.point.type", "type": "number", "integer": true, "min": 0, "max": 43, "step": 1, "default": 2, "label": "\"Press E\" places: type"},
+        {"key": "marker.point.width", "type": "number", "min": 0.1, "max": 20, "step": 0.1, "unit": "m", "default": 0.3, "label": "\"Press E\" places: width"},
+        {"key": "marker.point.height", "type": "number", "min": 0.05, "max": 10, "step": 0.05, "unit": "m", "default": 0.25, "label": "\"Press E\" places: height"},
+        {"key": "marker.foot.type", "type": "number", "integer": true, "min": 0, "max": 43, "step": 1, "default": 1, "label": "Checkpoints on foot: type"},
+        {"key": "marker.foot.width", "type": "number", "min": 0.1, "max": 20, "step": 0.1, "unit": "m", "default": 1.2, "label": "Checkpoints on foot: width"},
+        {"key": "marker.foot.height", "type": "number", "min": 0.05, "max": 10, "step": 0.05, "unit": "m", "default": 0.5, "label": "Checkpoints on foot: height"},
+        {"key": "marker.vehicle.type", "type": "number", "integer": true, "min": 0, "max": 43, "step": 1, "default": 1, "label": "Checkpoints in a vehicle: type"},
+        {"key": "marker.vehicle.width", "type": "number", "min": 0.1, "max": 20, "step": 0.1, "unit": "m", "default": 4.0, "label": "Checkpoints in a vehicle: width"},
+        {"key": "marker.vehicle.height", "type": "number", "min": 0.05, "max": 10, "step": 0.05, "unit": "m", "default": 0.8, "label": "Checkpoints in a vehicle: height"}
+      ]
+    },
+    {
+      "label": "Colour of a notification kind",
+      "settings": [
+        {"key": "toast.info", "type": "colour", "auto": true, "default": "", "label": "Information"},
+        {"key": "toast.success", "type": "colour", "auto": true, "default": "", "label": "Success"},
+        {"key": "toast.warning", "type": "colour", "auto": true, "default": "", "label": "Warning"},
+        {"key": "toast.error", "type": "colour", "auto": true, "default": "", "label": "Error"}
+      ]
+    },
+    {
+      "label": "Position of one item",
+      "settings": [
+        {"key": "prompt.place", "type": "place", "auto": true, "default": "", "label": "Key prompt"},
+        {"key": "progress.place", "type": "place", "auto": true, "default": "", "label": "Progress bar"},
+        {"key": "circle.place", "type": "place", "auto": true, "default": "", "label": "Progress circle"},
+        {"key": "skillcheck.place", "type": "place", "auto": true, "default": "", "label": "Skill check"},
+        {"key": "radial.place", "type": "place", "auto": true, "default": "", "label": "Radial menu"},
+        {"key": "contextmenu.place", "type": "place", "auto": true, "default": "", "label": "Context menu"},
+        {"key": "listmenu.place", "type": "place", "auto": true, "default": "", "label": "List menu"},
+        {"key": "menu.place", "type": "place", "auto": true, "default": "", "label": "Server menu"},
+        {"key": "dialog.place", "type": "place", "auto": true, "default": "", "label": "Forms and questions"}
+      ]
+    }
+  ]
+}

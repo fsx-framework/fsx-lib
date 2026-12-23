@@ -1,0 +1,5 @@
+{
+  "server": { "deliver": "Handing over the parcel" },
+  "notice": { "returned": "Van returned. You got your {amount} deposit back." },
+  "client": { "start": "Start a delivery round", "return": "Return the van" }
+}

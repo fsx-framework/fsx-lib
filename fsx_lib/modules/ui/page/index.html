@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- fsx_lib's own NUI page: toasts, server menus, progress, the text UI,
+     dialogs, context, list and radial menus and skill checks, one layer
+     each. Everything is hidden while idle, so the frame paints nothing. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>fsx_lib</title>
+  <link rel="stylesheet" href="../../style/kit/kit.css">
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div id="toasts"></div>
+  <div id="textui" hidden></div>
+  <div id="progress" class="fsx-layer progress-layer at-bottom" hidden></div>
+  <div id="listmenu" hidden></div>
+  <div id="context" hidden></div>
+  <div id="radial" class="fsx-layer" hidden></div>
+  <div id="skill" class="fsx-layer" hidden></div>
+  <div id="menu" class="fsx-layer fsx-backdrop" hidden></div>
+  <div id="modal" class="fsx-layer fsx-backdrop" hidden></div>
+</body>
+</html>

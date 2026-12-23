@@ -1,0 +1,40 @@
+{
+  "notice": {
+    "failed": "That did not work ({code}). Try again.",
+    "NOT_READY": "You cannot do that right now.",
+    "BUSY": "Finish what you are doing first.",
+    "CANCELLED": "Stopped.",
+    "TOO_FAR": "You are too far away.",
+    "INSUFFICIENT_FUNDS": "You do not have enough money.",
+    "BUDGET_EXCEEDED": "That is all for this hour. Come back later.",
+    "OUT_OF_STOCK": "You do not have enough of that.",
+    "NO_CAPACITY": "You cannot carry that.",
+    "NO_VEHICLE": "You need your work vehicle for this.",
+    "VEHICLE_OUT": "Bring back the work vehicle you have first.",
+    "SPOT_TAKEN": "Something is parked where your vehicle should be.",
+    "SPAWN_FAILED": "The vehicle did not arrive. Your deposit was returned.",
+    "NO_RUN": "You are not on a route.",
+    "RUN_ACTIVE": "Finish the route you are on first.",
+    "COOLDOWN": "Take a short break before the next route.",
+    "RUN_LIMIT": "You have done enough of this work for now.",
+    "TOO_FAST": "Slow down: that was quicker than the road allows.",
+    "WRONG_VEHICLE": "You need to drive the right vehicle here.",
+    "ON_FOOT": "Get out of the vehicle first.",
+    "NO_CARGO": "Bring the load with you.",
+    "NO_WORK_VEHICLE": "Park your work vehicle close by first.",
+    "OUT_OF_ORDER": "That is not your next checkpoint.",
+    "RUN_FAILED": "Your route was cancelled.",
+    "paid": "{label}: you earned {amount}.",
+    "noBudget": "There is no more pay for this work this hour.",
+    "notPaid": "Your pay did not come through ({code}).",
+    "ended": {
+      "quit": "You left the {label} route.",
+      "timeout": "The {label} route timed out.",
+      "stopped": "The {label} route ended.",
+      "failed": "Your {label} route was cancelled."
+    }
+  },
+  "client": {
+    "route": "{label}: checkpoint {index} of {total}"
+  }
+}

@@ -1,0 +1,205 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * The FSX page base. Link it once in a package's NUI page:
+ *   <link rel="stylesheet" href="https://cfx-nui-fsx_lib/modules/style/kit/kit.css">
+ * It loads the tokens, scales the root font size with the screen height
+ * (16 px at 1080p, about 21 px at 1440p, between 14 and 24 px), keeps the
+ * page transparent over the game and gives plain elements the FSX look.
+ *
+ * Never set color-scheme here or in a page: an NUI frame whose colour
+ * scheme differs from the game's paints an opaque backdrop over the screen.
+ */
+@import url("./tokens.css");
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  color: var(--fsx-color-text);
+  font-family: var(--fsx-font);
+  line-height: var(--fsx-leading);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* The root size scales with the screen height. Only body takes the text
+   size: on html, 1rem would mean the browser default, not this size. */
+html {
+  font-size: clamp(14px, calc(100vh / 67.5), 24px);
+}
+
+body {
+  font-size: var(--fsx-text-m);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Hidden means not rendered: an idle frame paints nothing. */
+[hidden] {
+  display: none !important;
+}
+
+/* Scrollbars: hidden, or a thin translucent bar with a border when the
+   owner chooses it (the settings panel, modules/style/kit/theme.js). */
+::-webkit-scrollbar { width: var(--fsx-scrollbar-size); height: var(--fsx-scrollbar-size); }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  border: 0.0625rem solid rgb(255 255 255 / 0.28); border-radius: 999px; background: rgb(255 255 255 / 0.12);
+}
+::-webkit-scrollbar-thumb:hover { background: rgb(255 255 255 / 0.22); }
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--fsx-focus-ring);
+}
+
+input,
+button,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+input[type="number"],
+input[type="text"],
+.fsx-field {
+  min-height: 2.25rem;
+  padding: var(--fsx-space-2) var(--fsx-space-3);
+  border: var(--fsx-border);
+  border-radius: var(--fsx-radius-s);
+  background: var(--fsx-glass-sunken);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.45);
+  font-family: var(--fsx-font-display);
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+}
+
+input[type="number"]:hover,
+.fsx-field:hover {
+  border-color: var(--fsx-hairline-strong);
+}
+
+/* A range input on the tokens. Set --fill (0 to 1) as the value moves to
+   colour the track up to the thumb. */
+.fsx-range {
+  --fill: 0.5;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+.fsx-range::-webkit-slider-runnable-track {
+  height: 0.375rem;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, var(--fsx-color-accent) calc(var(--fill) * 100%), transparent 0),
+    var(--fsx-glass-sunken);
+  box-shadow: inset 0 0 0 1px var(--fsx-hairline), inset 0 1px 2px rgb(0 0 0 / 0.5);
+}
+
+.fsx-range::-webkit-slider-thumb {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: -0.375rem;
+  border: 0.125rem solid var(--fsx-white);
+  border-radius: 50%;
+  background: var(--fsx-color-accent);
+  box-shadow: 0 0 0 0.25rem var(--fsx-color-accent-glow), 0 2px 6px rgb(0 0 0 / 0.5);
+  appearance: none;
+}
+
+.fsx-range:focus-visible {
+  box-shadow: none;
+}
+
+.fsx-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: var(--fsx-focus-ring);
+}
+
+/* Overlays a package page can use for its root. */
+.fsx-layer {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.fsx-layer > * {
+  pointer-events: auto;
+}
+
+/* The scrim behind a screen: darkest where the panel sits, so its text
+   stays legible over a bright scene, lighter towards the edges. */
+.fsx-backdrop {
+  background: var(--fsx-scrim);
+}
+
+/* A glass surface for page elements: smoke, hairline, top highlight. */
+.fsx-glass {
+  border: var(--fsx-border);
+  border-radius: var(--fsx-radius-l);
+  background: var(--fsx-surface-fill);
+  box-shadow: var(--fsx-highlight), var(--fsx-depth-3);
+}
+
+/* A 3D stage: children can tilt in perspective. */
+.fsx-stage {
+  perspective: var(--fsx-perspective);
+}
+
+/* A key cap, for key hints: <kbd class="fsx-key">Esc</kbd>. */
+.fsx-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5em;
+  height: 1.5em;
+  padding: 0 0.4em;
+  border: var(--fsx-border);
+  border-bottom-width: 0.125rem;
+  border-radius: var(--fsx-radius-s);
+  background: var(--fsx-glass-raised);
+  color: var(--fsx-color-text);
+  font-family: var(--fsx-font-display);
+  font-size: 0.85em;
+  font-weight: var(--fsx-weight-medium);
+  line-height: 1;
+}
+
+/* Numbers in the display face, every figure the same width. */
+.fsx-num {
+  font-family: var(--fsx-font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.fsx-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.fsx-caps {
+  text-transform: uppercase;
+  letter-spacing: var(--fsx-tracking-caps);
+  font-size: var(--fsx-text-xs);
+  font-weight: var(--fsx-weight-bold);
+}
+
+.fsx-muted {
+  color: var(--fsx-color-text-muted);
+}

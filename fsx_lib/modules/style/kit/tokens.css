@@ -1,0 +1,146 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/*
+ * FSX design tokens. Sizes are in rem: kit.css sets the root font size from
+ * the screen height, so 1 rem is 16 px at 1080p and about 21 px at 1440p.
+ *
+ * Surfaces are a translucent dark fill with a hairline edge, an inner
+ * highlight on the top edge and a long shadow. FiveM does not support
+ * backdrop-filter over the game.
+ *
+ * lib/theme.js works out the accent and error tints from the owner's
+ * colour. #6f6f78 and the hairline alphas are for edges, not text.
+ *
+ * Bahnschrift is for titles, numbers and key caps, Segoe UI for text.
+ */
+:root {
+  /* palette */
+  --fsx-black: #0a0a0b;
+  --fsx-ink-900: #111113;
+  --fsx-ink-800: #161618;
+  --fsx-ink-700: #1f1f23;
+  --fsx-ink-600: #2a2a2f;
+  --fsx-ink-500: #3c3c43;
+  --fsx-gray-400: #6f6f78;
+  --fsx-gray-300: #b3b3ba;
+  --fsx-gray-200: #dcdce0;
+  --fsx-white: #f5f5f6;
+  --fsx-red-600: #a20214;
+  --fsx-red-500: #cb0219;
+  --fsx-red-300: #fd364d;
+
+  /* glass: translucent smoke, never a blur of the game */
+  --fsx-glass: rgb(14 15 19 / 0.7);
+  --fsx-glass-top: rgb(30 31 38 / 0.72);
+  --fsx-glass-raised: rgb(34 35 43 / 0.66);
+  --fsx-glass-sunken: rgb(5 6 9 / 0.5);
+  --fsx-glass-faint: rgb(255 255 255 / 0.025);
+  --fsx-hairline: rgb(255 255 255 / 0.09);
+  --fsx-hairline-strong: rgb(255 255 255 / 0.2);
+  --fsx-highlight: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --fsx-surface-fill: linear-gradient(180deg, var(--fsx-glass-top), var(--fsx-glass) 4.5rem);
+  /* Overlays (menus, tooltips, dialogs, toasts) sit on other glass, where
+     two translucent layers would mix their text: they are denser. */
+  --fsx-overlay-fill: linear-gradient(180deg, rgb(33 34 42 / 0.95), rgb(16 17 22 / 0.94) 3rem);
+
+  /* roles */
+  --fsx-color-backdrop: rgb(5 6 9 / 0.5);
+  --fsx-scrim: radial-gradient(120% 90% at 50% 45%, rgb(5 6 9 / 0.6), rgb(5 6 9 / 0.34));
+  --fsx-color-surface: var(--fsx-glass);
+  --fsx-color-surface-raised: var(--fsx-glass-raised);
+  --fsx-color-surface-sunken: var(--fsx-glass-sunken);
+  --fsx-color-border: var(--fsx-hairline);
+  --fsx-color-border-strong: var(--fsx-hairline-strong);
+  --fsx-color-text: var(--fsx-white);
+  --fsx-color-text-muted: var(--fsx-gray-300);
+  --fsx-color-text-inverse: var(--fsx-black);
+  --fsx-color-accent: var(--fsx-red-500);
+  --fsx-color-accent-top: #ce1127;
+  --fsx-color-accent-hover: var(--fsx-red-600);
+  --fsx-color-accent-text: var(--fsx-red-300);
+  --fsx-color-accent-glow: rgb(203 2 25 / 0.42);
+  --fsx-color-accent-edge: rgb(253 54 77 / 0.55);
+  --fsx-color-accent-soft: rgb(203 2 25 / 0.2);
+  --fsx-color-on-accent: var(--fsx-white);
+  --fsx-color-focus: var(--fsx-white);
+
+  /* toast and meter states: shape and label carry the meaning, colour helps */
+  --fsx-color-info: var(--fsx-gray-200);
+  --fsx-color-success: var(--fsx-white);
+  --fsx-color-warning: var(--fsx-red-300);
+  --fsx-color-error: var(--fsx-red-500);
+  --fsx-color-error-text: var(--fsx-red-300);
+  --fsx-color-error-edge: rgb(253 54 77 / 0.6);
+  --fsx-color-error-soft: rgb(203 2 25 / 0.2);
+
+  /* type */
+  --fsx-font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --fsx-font-display: Bahnschrift, "DIN Alternate", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --fsx-font-mono: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  --fsx-text-2xs: 0.6875rem;
+  --fsx-text-xs: 0.75rem;
+  --fsx-text-s: 0.875rem;
+  --fsx-text-m: 1rem;
+  --fsx-text-l: 1.25rem;
+  --fsx-text-xl: 1.5rem;
+  --fsx-weight-regular: 400;
+  --fsx-weight-medium: 500;
+  --fsx-weight-bold: 600;
+  --fsx-tracking-caps: 0.08em;
+  --fsx-tracking-display: 0.01em;
+  --fsx-leading: 1.4;
+
+  /* space and shape: radii grow with the size of the thing they round */
+  --fsx-space-1: 0.25rem;
+  --fsx-space-2: 0.5rem;
+  --fsx-space-3: 0.75rem;
+  --fsx-space-4: 1rem;
+  --fsx-space-5: 1.5rem;
+  --fsx-space-6: 2rem;
+  --fsx-radius-s: 0.375rem;
+  --fsx-radius-m: 0.625rem;
+  --fsx-radius-l: 1rem;
+  --fsx-border: 0.0625rem solid var(--fsx-color-border);
+  --fsx-focus-ring: 0 0 0 0.125rem var(--fsx-black), 0 0 0 0.25rem var(--fsx-color-focus);
+
+  /* depth: one step per layer, each a long soft shadow and a short one */
+  --fsx-depth-1: inset 0 1px 0 rgb(255 255 255 / 0.05), inset 0 -1px 0 rgb(0 0 0 / 0.35), 0 1px 2px rgb(0 0 0 / 0.3);
+  --fsx-depth-2: 0 0.75rem 1.5rem -0.5rem rgb(0 0 0 / 0.65), 0 0.25rem 0.5rem rgb(0 0 0 / 0.35);
+  --fsx-depth-3: 0 2rem 4.5rem -1.25rem rgb(0 0 0 / 0.75), 0 0.625rem 1.5rem rgb(0 0 0 / 0.35);
+  --fsx-depth-4: 0 2.5rem 5rem -1.25rem rgb(0 0 0 / 0.8), 0 1rem 2rem rgb(0 0 0 / 0.45);
+  --fsx-shadow: var(--fsx-depth-3);
+  --fsx-scrollbar-size: 0rem;
+  --fsx-perspective: 112rem;
+  --fsx-lift: translateY(-0.1875rem) scale(1.035);
+
+  /* motion: short, smooth, and none for reduced motion */
+  --fsx-duration-fast: 120ms;
+  --fsx-duration: 180ms;
+  --fsx-duration-slow: 220ms;
+  --fsx-ease: cubic-bezier(0.2, 0, 0, 1);
+  --fsx-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --fsx-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  /* a screen's entrance: longer, and it settles instead of stopping */
+  --fsx-duration-enter: 340ms;
+  --fsx-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --fsx-stagger: 14ms;
+
+  /* layout */
+  --fsx-tile-size: 6.5rem;
+  --fsx-tile-gap: 0.75rem;
+  --fsx-panel-width: 32rem;
+  --fsx-z-modal: 20;
+  --fsx-z-popover: 25;
+  --fsx-z-toast: 30;
+  --fsx-z-drag: 40;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fsx-duration-fast: 0ms;
+    --fsx-duration: 0ms;
+    --fsx-duration-slow: 0ms;
+    --fsx-duration-enter: 0ms;
+    --fsx-stagger: 0ms;
+    --fsx-lift: none;
+  }
+}
