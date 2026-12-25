@@ -110,9 +110,10 @@ local function anim(a)
         return nil, 'anim.flag must be a non-negative integer'
     end
     local lock = type(a.lock) == 'table' and a.lock or {}
+    local ms = int(a.duration) or -1 -- -1: as long as the action. Checked again on the client
     return {
         dict = dict,
-        duration = int(a.duration) and math.max(1, math.min(600000, int(a.duration))) or -1,
+        duration = ms == -1 and -1 or math.max(1, math.min(600000, ms)),
         lock = { x = lock.x == true, y = lock.y == true, z = lock.z == true },
         clip = clip,
         flag = flag,

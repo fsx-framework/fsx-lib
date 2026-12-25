@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Points, zones and near checks take a `vec3`.
+- Animations of a progress bar that the server starts play for its whole time.
+
 ## 0.1.0
 
 First version. Needs FSX Core 1.0 or newer.

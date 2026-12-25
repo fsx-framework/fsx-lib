@@ -1,7 +1,7 @@
 # fsx_lib
 
 <p>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-0.1.0-CB0219?style=flat-square&labelColor=000000" alt="Version: 0.1.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-0.1.1-CB0219?style=flat-square&labelColor=000000" alt="Version: 0.1.1"></a>
   <a href="https://github.com/fsx-framework/fsx-core"><img src="https://img.shields.io/badge/FSX_Core-1.0+-CB0219?style=flat-square&labelColor=000000" alt="FSX Core: 1.0+"></a>
   <a href="https://docs.fivem.net/docs/"><img src="https://img.shields.io/badge/FiveM-cerulean-F40552?style=flat-square&labelColor=000000&logo=fivem&logoColor=white" alt="FiveM: cerulean"></a>
   <a href="docs/modules.md"><img src="https://img.shields.io/badge/Lua-5.4-2C2D72?style=flat-square&labelColor=000000&logo=lua&logoColor=white" alt="Lua: 5.4"></a>

@@ -38,7 +38,8 @@ function FSXKit.point(p)
     if t ~= 'table' and t ~= 'vector3' and t ~= 'vector4' then return nil end
     local x, y, z = FSXKit.num(p.x or p[1]), FSXKit.num(p.y or p[2]), FSXKit.num(p.z or p[3])
     if not x or not y or not z then return nil end
-    return { x = x, y = y, z = z, h = FSXKit.num(p.h or p.w or p.heading or p[4]) }
+    -- a vector3 has no fourth number: asking for it is an error
+    return { x = x, y = y, z = z, h = FSXKit.num(p.h or p.w or p.heading or t ~= 'vector3' and p[4]) }
 end
 
 function FSXKit.distance(a, b)
