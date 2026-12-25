@@ -143,7 +143,13 @@ function FSXText.size(v) return SIZES[v] and v or nil end
 function FSXText.look(out, spec)
     out.colour = FSXText.colour(spec.colour or spec.color)
     out.place = FSXText.place(spec.place)
+    out.distance = FSXText.metres(spec.distance)
     return out
+end
+
+--- A distance from 0 to 1000 metres, or nil.
+function FSXText.metres(v)
+    return type(v) == 'number' and v >= 0 and v <= 1000 and v or nil
 end
 
 local KINDS = { info = true, success = true, warning = true, error = true }

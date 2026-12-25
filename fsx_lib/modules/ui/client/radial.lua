@@ -102,6 +102,7 @@ local function showRing(id, stack)
     FSXUI.send({ type = 'radial', radial = { token = token, id = id, back = #stack > 0, items = out } })
     if not FSXUI.holds(FOCUS) then
         FSXUI.focus(FOCUS, true, true)
+        FSXUI.stay(FOCUS, nil, hide)
         if SetCursorLocation then SetCursorLocation(0.5, 0.5) end
     end
     return true

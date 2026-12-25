@@ -133,6 +133,7 @@ local function show(id, startIndex)
     end
     send()
     FSXUI.focus(FOCUS, true, false, menu.walk)
+    FSXUI.stay(FOCUS, menu.distance, function() hide('Distance') end)
     return true
 end
 
@@ -205,7 +206,7 @@ AddEventHandler('onResourceStop', function(name)
 end)
 
 --- `registerMenu({ id, title, position?, place?, colour?, canClose?, walk?,
---- options, onSelected?, onSideScroll?, onCheck?, onClose? }, cb?)`. With
+--- distance?, options, onSelected?, onSideScroll?, onCheck?, onClose? }, cb?)`. With
 --- `walk` the player can keep moving while it is open. Returns true, or
 --- false and a reason.
 exports('registerMenu', function(spec, cb)

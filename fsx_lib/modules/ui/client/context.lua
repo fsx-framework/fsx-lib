@@ -164,6 +164,7 @@ local function show(id)
         context = { token = token, title = ctx.title, back = ctx.menu ~= nil, canClose = ctx.canClose, options = options, colour = ctx.colour, place = ctx.place },
     })
     FSXUI.focus(FOCUS, true, true)
+    FSXUI.stay(FOCUS, ctx.distance, function() hide(true) end)
     return true
 end
 

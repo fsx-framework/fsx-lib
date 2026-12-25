@@ -276,10 +276,11 @@ local function start()
         readChoices()
         -- A settings menu's way in: nil reads, { key, value } chooses,
         -- { key } goes back to the server's value, { all = true } drops all.
+        -- Refused: false and why (FiveM drops what an export returns after nil).
         exports('playerSettings', function(change)
             if type(change) == 'table' and (change.all == true or type(change.key) == 'string') then
                 local done, reason = FSXOptions.choose(change.all ~= true and change.key or nil, change.value)
-                if not done then return nil, reason end
+                if not done then return false, reason end
             end
             return FSXOptions.view()
         end)

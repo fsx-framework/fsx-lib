@@ -66,4 +66,8 @@ FSXOptions.onChange(function(changed)
 end)
 
 exports('getUISettings', FSXSettings.get)
-exports('setUISettings', FSXSettings.set)
+exports('setUISettings', function(change)
+    local now, why = FSXSettings.set(change)
+    if not now then return false, why end -- FiveM drops what follows a nil
+    return now
+end)

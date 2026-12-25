@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Menus, forms and questions close when the player walks away from where they were opened. `leave.distance` sets how far, `distance` in a script for one screen. `0` leaves them open.
+- Exports that refuse a call return `false` and the reason. They returned `nil`, and the reason never arrived. Check with `if not`, not with `== nil`. Changed: `notify`, `toast`, `menu`, `confirm`, `inputDialog` and `alertDialog` on the server, `setUISettings` on the client, `playerSettings` of each package.
+
 ## 0.1.0
 
 First version. Needs FSX Core 1.0 or newer.

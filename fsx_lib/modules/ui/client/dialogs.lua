@@ -42,6 +42,7 @@ local function open(kind, payload, state)
     modal = m
     FSXUI.send({ type = kind, [kind] = payload })
     FSXUI.focus(FOCUS, true, true)
+    FSXUI.stay(FOCUS, payload.distance, function() settle(m, closedValue(m)) end)
     return m
 end
 

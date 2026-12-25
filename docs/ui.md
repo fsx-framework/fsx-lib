@@ -22,6 +22,13 @@ Client functions are exports: `exports.fsx_lib:toast(...)`. [From the server](#f
 - `colour = '#2f80ed'` wins over the owner's colour.
 - `place = 'br 90 80 1'` counts only when the owner set no position for that item. The form is the same as [in the settings](configuration.md#positions).
 
+**Walking away.** Menus, forms and questions close when the player gets too far from where they were opened, 5 metres unless the owner sets [another distance](configuration.md#features).
+
+- `distance = 3` in the table that opens or registers the screen sets it for that screen. `distance = 0` keeps it open anywhere, such as an emote menu.
+- A question answers `'cancel'` and a form `nil`. `onExit` of a context menu runs. `onClose` of a list menu gets `'Distance'`.
+- In a vehicle, the screen stays open while the player sits in it.
+- This happens on the player's computer. Check on the server that the player is near enough before it gives or sells something.
+
 **Icons** are names from [this list](style.md#icons). `iconColor` is `#rrggbb`, and `iconAnimation` is `spin`, `pulse`, `bounce` or `shake`.
 
 ## Notifications
@@ -54,7 +61,7 @@ A toast is a string or a table:
 | `id` | A word. A toast with the ID of a shown one replaces it |
 
 - The same toast again (same kind, title, text and icon, no ID) groups with the shown one: it shows a ×2 badge and its time starts again.
-- The server export returns `true`, or `nil, 'INVALID_ARGUMENT'` for an absent player, a broadcast (`-1`) or missing text. The client exports `toast` and `notify` return `true` or `false`.
+- The server export returns `true`, or `false, 'INVALID_ARGUMENT'` for an absent player, a broadcast (`-1`) or missing text. The client exports `toast` and `notify` return `true` or `false`.
 - Toasts never take focus.
 - `exports.fsx_lib:hideToast(id)` takes one away. From the server: `FSXUI.hideNotify(source, id)`.
 
@@ -140,7 +147,7 @@ if not values then return end -- cancelled or closed
 local plate, price = values[1], values[2]
 ```
 
-`inputDialog(title, fields, { allowCancel? = true, size?, colour?, place? })` waits and returns one value per field, or `nil` when the player cancelled or the dialog was closed. `closeInputDialog()` closes it. `size` is `s`, `m`, `l` or `xl`; `xl` has two columns.
+`inputDialog(title, fields, { allowCancel? = true, size?, distance?, colour?, place? })` waits and returns one value per field, or `nil` when the player cancelled or the dialog was closed. `closeInputDialog()` closes it. `size` is `s`, `m`, `l` or `xl`; `xl` has two columns.
 
 | Type | Settings | Value |
 |---|---|---|
@@ -218,7 +225,7 @@ exports.fsx_lib:showContext('garage')
 | `showContext(id)`, `hideContext(runOnExit?)` | Show or hide. `true` or `false` |
 | `getOpenContextMenu()` | The shown menu's ID, or `nil` |
 
-- **Menu fields:** `id`, `title`, `menu` (the parent, for the back button), `canClose` (default true), `onExit`, `onBack`, and `options`. `options` is a list, or a map of title = option shown in title order.
+- **Menu fields:** `id`, `title`, `menu` (the parent, for the back button), `canClose` (default true), `distance`, `onExit`, `onBack`, and `options`. `options` is a list, or a map of title = option shown in title order.
 - **Option fields:**
   - `title` (required), `description` (line breaks kept), `icon`, `iconColor` (`#rrggbb`), `iconAnimation`, `progress` (0-100) and `progressColour`;
   - `image`: a picture beside the option, `nui://<package>/<file>` or an `https` address;
@@ -250,7 +257,7 @@ exports.fsx_lib:registerMenu({
     onSelected = function(selected, secondary, args) end, -- the highlight moved
     onSideScroll = function(selected, scrollIndex, args) end,
     onCheck = function(selected, checked, args) end,
-    onClose = function(keyPressed) end, -- 'Escape' or 'Backspace'
+    onClose = function(keyPressed) end, -- 'Escape', 'Backspace', or 'Distance' when the player walked away
 }, function(selected, scrollIndex, args, checked)
     -- an option was chosen
 end)
@@ -263,7 +270,7 @@ exports.fsx_lib:showMenu('clothes')
   - ↑ ↓ Home End move, and ← → scroll.
   - Enter or Space ticks a checkbox or chooses.
   - Escape or Backspace closes, unless `canClose = false`.
-- Indexes are 1-based. The menu takes the keyboard only, so the cursor stays hidden. With `walk = true` the player can walk while it is open.
+- Indexes are 1-based. The menu takes the keyboard only, so the cursor stays hidden. With `walk = true` the player can walk while it is open, up to its `distance`.
 
 ## Radial menu
 
@@ -341,7 +348,7 @@ exports.fsx_lib:getUISettings()                               -- { toastPosition
 exports.fsx_lib:setUISettings({ toastPosition = 'bottom-left', sound = false })
 ```
 
-`setUISettings` returns the new settings, or `nil, reason` for a value that is not valid.
+`setUISettings` returns the new settings, or `false, reason` for a value that is not valid.
 
 ## From the server
 
@@ -383,7 +390,7 @@ end)
 - **Timeouts:** a dialog times out after `timeout` ms (default 120000, 5000 to 600000). A progress action times out at its duration plus 5 s. A timeout closes the screen on the client.
 - **Other reasons:** the player dropping gives `dropped`, and your resource stopping ends its requests.
 - **Before you act on an answer,** check that the player may still do it.
-- **fsx_lib exports the same calls:** `exports.fsx_lib:progress(source, spec)`, `progressCircle`, `inputDialog` and `alertDialog`, and `notify` as another name for `toast`. Call them from a thread too. With the module, requests also end when your resource stops.
+- **fsx_lib exports the same calls:** `exports.fsx_lib:progress(source, spec)`, `progressCircle`, `inputDialog` and `alertDialog`, and `notify` as another name for `toast`. Call them from a thread too. They return `false` and the reason where the module returns `nil` and the reason. With the module, requests also end when your resource stops.
 
 ## Server menus and confirmations
 
@@ -406,7 +413,7 @@ exports.fsx_lib:confirm(source, { title = 'Sell car?', text = 'You get 4,000.', 
 ```
 
 - **Values.** A value is a word (letters, digits, `_ . : -`, up to 64 bytes) or a 32-bit integer. Your callback gets one of the values you offered.
-- **Return values.** Both exports return the menu ID, or `nil` and one of:
+- **Return values.** Both exports return the menu ID, or `false` and one of:
   - `INVALID_ARGUMENT`
   - `BUSY`: the player already has a menu open
   - `UNAVAILABLE`

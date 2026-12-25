@@ -110,6 +110,7 @@ RegisterNetEvent(EVENT .. 'menu', function(spec)
     current = { id = menu.id, token = mine }
     FSXUI.send({ type = 'menu', menu = menu })
     FSXUI.focus(FOCUS, true, true)
+    FSXUI.stay(FOCUS, menu.distance, function() close(menu.id, true) end)
     -- Release focus even if the server's close never arrives.
     SetTimeout(menu.timeoutMs + Config.menu.graceMs, function()
         if current and current.token == mine then

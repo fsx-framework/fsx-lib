@@ -14,6 +14,9 @@ FSXUI = {
 }
 
 local holders = {}
+local places = {} -- owner -> where its menu was opened
+local WATCH_MS = 500
+local watching = false
 
 --- Send a message to this resource's page: `{ fsx = 1, type, ... }`.
 function FSXUI.send(message)
@@ -26,6 +29,7 @@ end
 --- so the player can keep moving, unless another screen needs them alone.
 function FSXUI.focus(owner, keyboard, mouse, walk)
     holders[owner] = keyboard and { mouse = mouse == true, walk = walk == true } or nil
+    if not keyboard then places[owner] = nil end
     local anyKeyboard, anyMouse, allWalk = false, false, true
     for _, h in pairs(holders) do
         anyKeyboard = true
@@ -34,6 +38,56 @@ function FSXUI.focus(owner, keyboard, mouse, walk)
     end
     SetNuiFocus(anyKeyboard, anyMouse)
     SetNuiFocusKeepInput(anyKeyboard and allWalk)
+end
+
+--- Whether the player is further from where a menu was opened than it
+--- allows. In the vehicle it was opened in, the place moves along.
+local function left(at)
+    local ped = PlayerPedId()
+    local here = GetEntityCoords(ped)
+    if at.vehicle ~= 0 and GetVehiclePedIsIn(ped, false) == at.vehicle then
+        at.pos = here
+        return false
+    end
+    local dx, dy, dz = here.x - at.pos.x, here.y - at.pos.y, here.z - at.pos.z
+    return dx * dx + dy * dy + dz * dz > at.metres * at.metres
+end
+
+local function watch()
+    if watching then return end
+    watching = true
+    CreateThread(function()
+        while next(places) do
+            Wait(WATCH_MS)
+            local gone = {}
+            for owner, at in pairs(places) do
+                if left(at) then gone[owner] = at end
+            end
+            for owner, at in pairs(gone) do
+                if places[owner] == at then at.close() end
+            end
+        end
+        watching = false
+    end)
+end
+
+--- Call `close()` once the player is `metres` (nil: the owner's setting,
+--- 0: never) from where they are now. Focus released for `owner` ends it.
+--- A menu that `owner` opens from its open one keeps the first place.
+function FSXUI.stay(owner, metres, close)
+    metres = metres or Config.leave.distance
+    local before = places[owner]
+    if metres <= 0 then
+        places[owner] = nil
+        return
+    end
+    local ped = PlayerPedId()
+    places[owner] = {
+        metres = metres, close = close,
+        pos = before and before.pos or GetEntityCoords(ped),
+        vehicle = before and before.vehicle or GetVehiclePedIsIn(ped, false),
+    }
+    watch()
 end
 
 --- Whether `owner` holds focus.
@@ -153,7 +207,7 @@ end)
 
 AddEventHandler('onResourceStop', function(resource)
     if resource == FSXUI.RES then
-        holders = {}
+        holders, places = {}, {}
         SetNuiFocus(false, false)
         SetNuiFocusKeepInput(false)
         return

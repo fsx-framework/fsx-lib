@@ -53,12 +53,13 @@ end
 --- Show a toast to one player. `toast` is a string or `{ text, title?,
 --- kind? = info|success|warning|error, duration?, icon?, position?,
 --- sound? }`.
---- Returns true, or nil and INVALID_ARGUMENT.
+--- Returns true, or false and INVALID_ARGUMENT. Exports refuse with false,
+--- since FiveM drops what an export returns after a nil.
 local function toast(source, input)
     local target = player(source)
     local clean = FSXText.toast(input, Config.toast)
     if stopped or not target or not clean then
-        return nil, 'INVALID_ARGUMENT'
+        return false, 'INVALID_ARGUMENT'
     end
     TriggerClientEvent(EVENT .. 'toast', target, clean)
     return true
@@ -66,14 +67,14 @@ end
 
 local function open(kind, source, spec, callback)
     if stopped then
-        return nil, 'UNAVAILABLE'
+        return false, 'UNAVAILABLE'
     end
     local target = player(source)
     if not target or type(spec) ~= 'table' or not callable(callback) then
-        return nil, 'INVALID_ARGUMENT'
+        return false, 'INVALID_ARGUMENT'
     end
     if bySource[target] then
-        return nil, 'BUSY'
+        return false, 'BUSY'
     end
     local request = {}
     for k, v in pairs(spec) do request[k] = v end
@@ -81,7 +82,7 @@ local function open(kind, source, spec, callback)
     local menu, why = FSXText.menu(request, Config.menu)
     if not menu then
         print(('[fsx_lib] refused a %s from %s: %s'):format(kind, GetInvokingResource() or RES, why))
-        return nil, 'INVALID_ARGUMENT'
+        return false, 'INVALID_ARGUMENT'
     end
     nextId = nextId + 1
     menu.id = nextId
@@ -115,14 +116,18 @@ exports('notify', toast)
 -- export call, and its requests stop when your resource stops.
 exports('progress', function(source, spec) return FSXUI.progress(source, spec) end)
 exports('progressCircle', function(source, spec) return FSXUI.progressCircle(source, spec) end)
-exports('inputDialog', function(source, title, fields, options) return FSXUI.inputDialog(source, title, fields, options) end)
-exports('alertDialog', function(source, spec) return FSXUI.alertDialog(source, spec) end)
+local function answer(value, reason)
+    if value == nil and reason ~= nil then return false, reason end
+    return value, reason
+end
+exports('inputDialog', function(source, title, fields, options) return answer(FSXUI.inputDialog(source, title, fields, options)) end)
+exports('alertDialog', function(source, spec) return answer(FSXUI.alertDialog(source, spec)) end)
 
 --- Offer a list of actions. `spec = { title?, timeout?, items = { {
 --- label, value, description?, disabled? }, ... } }`, values being words
 --- or integers. `callback(value)` gets the chosen value, or
 --- `callback(nil, reason)` with timeout, cancelled, dropped or stopped.
---- Returns the menu ID, or nil and INVALID_ARGUMENT, BUSY (the player
+--- Returns the menu ID, or false and INVALID_ARGUMENT, BUSY (the player
 --- already has a menu open) or UNAVAILABLE.
 exports('menu', function(source, spec, callback)
     return open('list', source, spec, callback)

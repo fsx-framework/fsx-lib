@@ -8,6 +8,10 @@ Config = {
         minMs = 1500,
         maxMs = 15000,
     },
+    leave = {
+        -- distance, how far a player may go from an open menu, is a setting:
+        -- settings.json
+    },
     menu = {
         defaultTimeoutMs = 30000, -- a menu or confirmation without its own timeout
         minTimeoutMs = 3000,

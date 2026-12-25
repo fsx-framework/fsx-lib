@@ -89,6 +89,7 @@ A package that uses the [`keys` module](modules.md#keys) takes a default the sam
 |---|---|---|
 | `radial.enabled` | `true` | The radial menu. `false` turns it off for every package |
 | `progress.shareProps` | `true` | Other players see the bottle or the tool in someone's hands |
+| `leave.distance` | `5` | Menus, forms and questions close when the player is this many metres from where they were opened, 0 to 50. `0` leaves them open. A script can choose its own [distance](ui.md) |
 | `dialog.clock` | `24` | Times in forms: `24`, or `12` for AM and PM |
 | `zonetool.command` | `zone` | The [zone tool](ui.md#zone-tool)'s command. `""` turns it off |
 | `zonetool.format` | `call` | What the zone tool copies: `call`, or `table` for only the table |
