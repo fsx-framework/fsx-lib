@@ -80,7 +80,7 @@ On the client, after `@fsx_core/client/sdk.lua` and `@fsx_core/client/lib.lua`:
 | `key(v, max?)` | A checked item ID or reason: 1 to 48 of `a-z 0-9 . _ -` |
 | `distance(a, b)`, `flat(a, b)` | Metres between two points; `flat` ignores height |
 | `clamp(v, lo, hi)`, `copy(t)`, `joaat(text)` | A number in range, a copy of a plain table, a model hash |
-| `money(cents, digits?, symbol?)`, `clock(ms)` | `"$12.50"`, `"4:05"` |
+| `money(cents, digits?, symbol?)`, `clock(ms)` | `"$12.50"`, `"$1,200"`, `"4:05"` |
 | `pick(list, roll)` | A weighted pick from `{ { weight = 3, ... }, ... }`, with `roll` from 0 to 1 |
 | `window(spanMs)` | Counts amounts over a time: `sum(key)`, `add(key, n)`, `cancel(handle)`, `fits(key, n, cap)` |
 | `cooldowns()` | `left(key)`, `start(key, ms)`, `clear(key)` |
@@ -111,6 +111,7 @@ local remove = FSXPoints.add({ coords = vec3(25.7, -1347.3, 29.5), label = 'Open
 | `draw` | Metres from which the marker shows. Default 12 |
 | `visible(point)` | Return `false` to hide it for now |
 | `marker` | `false` for none, or `{ type?, width?, height? }` |
+| `icon` | The picture beside the prompt, such as `lock`. A pin without it |
 | `data` | Anything of yours |
 
 - When two places overlap, only the nearest shows its prompt.

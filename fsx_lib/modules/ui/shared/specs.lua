@@ -11,7 +11,7 @@ local label, int, name = FSXText.label, FSXText.int, FSXText.name
 
 FSXSpec.LIMITS = {
     progress = { minMs = 100, maxMs = 600000, props = 3 },
-    input = { fields = 20, options = 50, textBytes = 1000, areaBytes = 4000 },
+    input = { fields = 40, options = 200, textBytes = 1000, areaBytes = 4000 },
 }
 
 FSXSpec.FIELD_TYPES = {
@@ -139,7 +139,7 @@ end
 --- A progress action, checked:
 --- `{ label?, duration, canCancel, useWhileDead, position, style, colour?,
 --- place?, disable = { move, sprint, car, combat, mouse }, cancelWhen?,
---- anim?, props, shareProps }` or nil and a reason. `duration` (ms) is
+--- anim?, props, shareProps, showWeapon }` or nil and a reason. `duration` (ms) is
 --- required and clamped into the limits.
 function FSXSpec.progress(spec, limits)
     limits = limits or FSXSpec.LIMITS.progress
@@ -168,6 +168,7 @@ function FSXSpec.progress(spec, limits)
         cancelWhen = cancelWhen(spec.cancelWhen),
         props = {},
         shareProps = spec.shareProps ~= false,
+        showWeapon = spec.showWeapon == true,
     }
     FSXText.look(out, spec)
     if spec.anim ~= nil then
@@ -312,7 +313,7 @@ local function field(f, limits)
         label = label(f.label, 64),
         description = label(f.description, 160),
         placeholder = label(f.placeholder, 64),
-        icon = name(f.icon, 32),
+        icon = FSXText.icon(f.icon),
         iconColor = FSXText.colour(f.iconColor),
         required = f.required == true,
         disabled = f.disabled == true,
@@ -603,7 +604,6 @@ function FSXSpec.alert(spec)
     if out.header == '' and not out.content then
         return nil, 'an alert needs a header or content'
     end
-    local labels = type(spec.labels) == 'table' and spec.labels or {}
-    out.labels = { confirm = label(labels.confirm, 32) or 'Confirm', cancel = label(labels.cancel, 32) or 'Cancel' }
+    out.labels = FSXText.labels(spec.labels)
     return out
 end

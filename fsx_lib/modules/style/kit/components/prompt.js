@@ -29,7 +29,7 @@ const CSS = `${GLASS_CSS}${ICON_CSS}
 .key[hidden], .glyph[hidden] { display: none; }
 .glyph { width: 1.25rem; height: 1.25rem; color: var(--fsx-color-text-muted); }
 :host(:not([key])) .pill { padding-left: var(--fsx-space-4); }
-.text { font-size: var(--fsx-text-s); font-weight: var(--fsx-weight-medium); white-space: nowrap; }
+.text { font-size: var(--fsx-text-s); font-weight: var(--fsx-weight-medium); width: max-content; max-width: 56rem; }
 `;
 
 export class FsxPrompt extends HTMLElement {
@@ -55,7 +55,7 @@ export class FsxPrompt extends HTMLElement {
   render() {
     const hasKey = this.hasAttribute('key');
     const key = hasKey ? keyLabel(this.getAttribute('key')) : '';
-    const text = label(this.getAttribute('text'), 120) ?? '';
+    const text = label(this.getAttribute('text'), 240) ?? '';
     this.$key.textContent = key;
     this.$key.hidden = !hasKey;
     const glyph = glyphElement(this.getAttribute('icon'), this.getAttribute('icon-color'), this.getAttribute('icon-animation'));

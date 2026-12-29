@@ -209,8 +209,8 @@ function FSXUI.progressCircle(source, spec)
 end
 
 --- Ask one player to fill an input dialog and wait: the values, one per
---- field, or nil and a reason. `options = { allowCancel?, timeout?, size?,
---- colour?, place? }` (timeout in ms, default 120000).
+--- field, or nil and a reason. `options = { allowCancel?, labels?, timeout?,
+--- size?, colour?, place? }` (timeout in ms, default 120000).
 function FSXUI.inputDialog(source, title, fields, options)
     local list, choices = FSXSpec.fields(fields)
     local target = player(source)
@@ -223,7 +223,7 @@ function FSXUI.inputDialog(source, title, fields, options)
     local data = {
         title = FSXText.label(title, 64) or '',
         fields = list,
-        options = FSXText.look({ allowCancel = options.allowCancel ~= false, size = FSXText.size(options.size) }, options),
+        options = FSXText.look({ allowCancel = options.allowCancel ~= false, labels = FSXText.labels(options.labels), size = FSXText.size(options.size) }, options),
     }
     local check = function(_, values)
         return FSXSpec.values(list, choices, values)

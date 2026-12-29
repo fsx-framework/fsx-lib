@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // <fsx-input-dialog>: a form in a glass dialog. Call
-// `dialog.open({ title, fields, allowCancel, size, clock })` with the
+// `dialog.open({ title, fields, allowCancel, labels, size, clock })` with the
 // fields the client script checked (modules/ui/shared/specs.lua): input,
 // number, textarea, select (searchable or not), multi-select, checkbox,
 // date, date-range, time, slider and color, each with a label, an optional
@@ -19,6 +19,7 @@ import { clampDate, iso, parseIso } from '../lib/date.js';
 import { label } from '../lib/text.js';
 import { define, emit, GLASS_CSS, h, shadow } from './base.js';
 import { glyphElement, ICON_CSS } from './icon.js';
+import { SELECT_CSS } from './select.js';
 import './button.js';
 import './date-field.js';
 import './search-select.js';
@@ -45,15 +46,14 @@ h2:empty { display: none; }
 .desc { font-size: var(--fsx-text-2xs); color: var(--fsx-color-text-muted); }
 .problem { font-size: var(--fsx-text-xs); color: var(--fsx-color-error-text); }
 .problem:empty, .desc:empty { display: none; }
-input[type="text"], input[type="password"], input[type="number"], textarea, select {
+input[type="text"], input[type="password"], input[type="number"], textarea {
   width: 100%; min-height: 2.25rem; padding: var(--fsx-space-2) var(--fsx-space-3); border: var(--fsx-border); border-radius: var(--fsx-radius-s);
   background: var(--fsx-glass-sunken); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.45); color: var(--fsx-color-text); font: inherit; user-select: text;
 }
 textarea { min-height: 4.5rem; resize: vertical; }
-select { appearance: none; cursor: pointer; }
-option { background: var(--fsx-ink-800); color: var(--fsx-white); }
-input:hover, textarea:hover, select:hover { border-color: var(--fsx-hairline-strong); }
-input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; box-shadow: var(--fsx-focus-ring); }
+${SELECT_CSS}
+input:hover, textarea:hover { border-color: var(--fsx-hairline-strong); }
+input:focus-visible, textarea:focus-visible { outline: none; box-shadow: var(--fsx-focus-ring); }
 .invalid input, .invalid textarea, .invalid select { border-color: var(--fsx-color-error-edge); }
 .chips, .swatches, .row { display: flex; flex-wrap: wrap; gap: var(--fsx-space-2); align-items: center; }
 .chip {
@@ -108,8 +108,8 @@ export class FsxInputDialog extends HTMLElement {
     root.addEventListener('keydown', (event) => this.onKey(event));
   }
 
-  /** Show a form: `{ title, fields, allowCancel, size, clock }`. */
-  open({ title, fields, allowCancel = true, size = null, clock = '24' }) {
+  /** Show a form: `{ title, fields, allowCancel, labels: { confirm, cancel }, size, clock }`. */
+  open({ title, fields, allowCancel = true, labels = null, size = null, clock = '24' }) {
     if (size) this.setAttribute('size', size);
     else this.removeAttribute('size');
     this.clock = clock === '12' ? '12' : '24';
@@ -120,6 +120,8 @@ export class FsxInputDialog extends HTMLElement {
     this.allowCancel = allowCancel !== false;
     this.$title.textContent = label(title, 64) ?? '';
     this.$cancel.hidden = !this.allowCancel;
+    this.$cancel.textContent = label(labels?.cancel, 32) ?? 'Cancel';
+    this.$submit.textContent = label(labels?.confirm, 32) ?? 'Confirm';
     this.problem = '';
     this.$rows = this.fields.map((f, i) => this.row(f, i));
     this.$fields.replaceChildren(...this.$rows.map((r) => r.node));

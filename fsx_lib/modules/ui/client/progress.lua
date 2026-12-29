@@ -40,9 +40,20 @@ local function playAnim(ped, a)
     TaskPlayAnim(ped, a.dict, a.clip, a.blendIn, a.blendOut, a.duration, a.flag, a.playbackRate, a.lock.x, a.lock.y, a.lock.z)
 end
 
+--- The hands are busy: the drawn weapon is out of sight until the end.
+local function hideWeapon(cur, ped)
+    if cur.spec.showWeapon then return end
+    cur.hidden = true
+    SetPedCurrentWeaponVisible(ped, false, false, true, true)
+end
+
 --- Stop the animation or scenario and delete the props.
 local function cleanup(cur)
     local ped = PlayerPedId()
+    if cur.hidden then
+        SetPedCurrentWeaponVisible(ped, true, false, true, true)
+        cur.hidden = false
+    end
     if cur.anim then
         StopAnimTask(ped, cur.anim.dict, cur.anim.clip, 1.0)
         RemoveAnimDict(cur.anim.dict)
@@ -102,6 +113,7 @@ local function run(cur)
         playAnim(ped, a)
         cur.anim = a
     end
+    if cur.anim or cur.scenario or #p.props > 0 then hideWeapon(cur, ped) end
     for _, prop in ipairs(p.props) do
         if cur.ended then break end
         cur.props[#cur.props + 1] = FSXProps.attach(ped, prop, function() return not cur.ended end)

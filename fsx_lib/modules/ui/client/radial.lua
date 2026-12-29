@@ -33,7 +33,7 @@ local function item(i, spec, needId)
     return {
         id = id,
         label = text,
-        icon = FSXText.name(spec.icon, 32),
+        icon = FSXText.icon(spec.icon),
         iconColor = FSXUI.color(spec.iconColor),
         iconAnimation = FSXText.motion(spec.iconAnimation),
         menu = FSXText.name(spec.menu, 64),

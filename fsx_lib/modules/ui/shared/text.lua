@@ -31,8 +31,29 @@ local function unsafeToSpaces(text, controls)
         :gsub('\xE2\x81[\xA6-\xA9]', ' '))
 end
 
+--- `text` as valid UTF-8, or nil. A character that is cut off at the end,
+--- as `text:sub(1, 60)` leaves it, is dropped.
+local function whole(text)
+    if type(text) ~= 'string' then
+        return nil
+    end
+    if utf8.len(text) then
+        return text
+    end
+    local at = #text
+    while at > 1 and #text - at < 3 and (text:byte(at) & 0xC0) == 0x80 do
+        at = at - 1
+    end
+    if at < 1 or text:byte(at) < 0xC2 then
+        return nil
+    end
+    text = text:sub(1, at - 1)
+    return utf8.len(text) and text or nil
+end
+
 function FSXText.plain(text, maxBytes)
-    if type(text) ~= 'string' or not utf8.len(text) then
+    text = whole(text)
+    if not text then
         return nil
     end
     return cutBytes(unsafeToSpaces(text, '%c'), maxBytes or MAX_TEXT)
@@ -42,7 +63,8 @@ end
 --- and text areas: CR LF and CR become LF, and every other unsafe
 --- character becomes a space as in plain(). nil if not UTF-8.
 function FSXText.block(text, maxBytes)
-    if type(text) ~= 'string' or not utf8.len(text) then
+    text = whole(text)
+    if not text then
         return nil
     end
     text = text:gsub('\r\n?', '\n')
@@ -66,6 +88,12 @@ function FSXText.name(v, maxBytes)
         return v
     end
     return nil
+end
+
+--- An icon: a name, or a class list such as 'fas fa-car' (up to 96 bytes),
+--- or nil. The page draws the nearest icon it has.
+function FSXText.icon(v)
+    return type(v) == 'string' and #v >= 1 and #v <= 96 and v:match('^[%w_%-][%w_%- ]*$') or nil
 end
 
 --- A non-empty plain string after trimming, or nil.
@@ -147,6 +175,12 @@ function FSXText.look(out, spec)
     return out
 end
 
+--- The texts of the two buttons of a question or a form.
+function FSXText.labels(v)
+    v = type(v) == 'table' and v or {}
+    return { confirm = FSXText.label(v.confirm, 32) or 'Confirm', cancel = FSXText.label(v.cancel, 32) or 'Cancel' }
+end
+
 --- A distance from 0 to 1000 metres, or nil.
 function FSXText.metres(v)
     return type(v) == 'number' and v >= 0 and v <= 1000 and v or nil
@@ -192,7 +226,7 @@ function FSXText.toast(input, limits)
         title = label(input.title, 64),
         kind = KINDS[kind] and kind or 'info',
         duration = clamp(input.duration, limits.minMs, limits.maxMs, limits.defaultMs),
-        icon = FSXText.name(input.icon, 32),
+        icon = FSXText.icon(input.icon),
         iconColor = FSXText.colour(input.iconColor),
         iconAnimation = FSXText.motion(input.iconAnimation),
         colour = FSXText.colour(input.colour or input.color),

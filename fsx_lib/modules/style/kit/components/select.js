@@ -18,7 +18,7 @@ select {
     linear-gradient(45deg, transparent 50%, var(--fsx-gray-300) 50%) right 0.9rem center / 0.3rem 0.3rem no-repeat,
     linear-gradient(-45deg, transparent 50%, var(--fsx-gray-300) 50%) right 0.6rem center / 0.3rem 0.3rem no-repeat,
     var(--fsx-glass-sunken);
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.45); color: var(--fsx-color-text); cursor: pointer;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.45); color: var(--fsx-color-text); font: inherit; cursor: pointer;
 }
 select:hover { border-color: var(--fsx-hairline-strong); }
 select:focus-visible, button:focus-visible { outline: none; box-shadow: var(--fsx-focus-ring); }

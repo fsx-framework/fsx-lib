@@ -58,7 +58,7 @@ function FSXUI.inputDialog(title, fields, options)
     local allowCancel = options.allowCancel ~= false
     local form = {
         title = FSXText.label(title, 64) or '', fields = list, allowCancel = allowCancel,
-        size = FSXText.size(options.size), clock = Config.dialog.clock,
+        labels = FSXText.labels(options.labels), size = FSXText.size(options.size), clock = Config.dialog.clock,
     }
     return open('input', FSXText.look(form, options), { fields = list, choices = choices, allowCancel = allowCancel })
 end
@@ -135,8 +135,8 @@ AddEventHandler('onResourceStop', function(name)
     end
 end)
 
---- `exports.fsx_lib:inputDialog(title, fields, { allowCancel?, size?,
---- colour?, place? })`: the values, one per field, or nil when the player cancelled.
+--- `exports.fsx_lib:inputDialog(title, fields, { allowCancel?, labels = {
+--- confirm, cancel }?, size?, colour?, place? })`: the values, one per field, or nil when the player cancelled.
 exports('inputDialog', function(title, fields, options)
     local m = FSXUI.inputDialog(title, fields, options)
     if not m then

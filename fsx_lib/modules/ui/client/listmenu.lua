@@ -54,7 +54,7 @@ local function option(o, i)
     return {
         label = text,
         description = FSXText.label(o.description, 160),
-        icon = FSXText.name(o.icon, 32),
+        icon = FSXText.icon(o.icon),
         iconColor = FSXUI.color(o.iconColor),
         iconAnimation = FSXText.motion(o.iconAnimation),
         progress = FSXUI.percent(o.progress),

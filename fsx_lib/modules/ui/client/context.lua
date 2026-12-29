@@ -10,6 +10,7 @@
 -- Menus registered by a resource are dropped when it stops.
 
 local FOCUS = 'context'
+local MOST = 200 -- options in one menu
 local contexts = {}
 local shown = nil -- { ctx, token }
 local token = 0
@@ -65,7 +66,7 @@ local function option(o, i)
     return {
         title = title,
         description = description and description ~= '' and description or nil,
-        icon = FSXText.name(o.icon, 32),
+        icon = FSXText.icon(o.icon),
         iconColor = FSXUI.color(o.iconColor),
         iconAnimation = FSXText.motion(o.iconAnimation),
         image = FSXUI.image(o.image),
@@ -106,8 +107,8 @@ local function context(spec)
         end
         list = ordered
     end
-    if #list > 50 then
-        return nil, 'at most 50 options'
+    if #list > MOST then
+        return nil, ('at most %d options'):format(MOST)
     end
     local options = {}
     for i, o in ipairs(list) do

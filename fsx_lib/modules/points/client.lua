@@ -8,9 +8,11 @@
 --   local remove = FSXPoints.add({ coords = vec3(25.7, -1347.3, 29.5), label = 'Open the shop', use = openShop })
 --
 -- A point is `{ coords, radius? = 1.6, draw?, label, use = fn(point),
--- visible? = fn(point), marker?, data? }`; `marker` is false for none, or
--- `{ type?, width?, height? }` for this point alone; `label` may be a
--- function. Only the nearest point in reach shows its prompt. A point only
+-- visible? = fn(point), marker?, icon?, data? }`; `marker` is false for none,
+-- or `{ type?, width?, height? }` for this point alone; `icon` is the picture
+-- beside the prompt, a pin without it; `label` may be a
+-- function, asked again while the player stands there. Only the nearest point
+-- in reach shows its prompt, and none while a page has the mouse. A point only
 -- decides what the player is offered: the server checks the distance again.
 
 FSXKit.needs('points', 'FSXKit', 'base/shared.lua')
@@ -21,37 +23,51 @@ FSXKit.needs('points', 'FSXKit', 'base/shared.lua')
 FSXPoints = { look = { rotate = true } }
 
 local RES = GetCurrentResourceName()
+local INSIDE = 0.8 -- metres
+local LABEL_MS = 250 -- how often a label that is a function is asked again
 local keyName = 'E'
 local current, currentDistance
+local shown, askAt = nil, 0
 local removers = {}
 
-local function prompt(text)
+local function prompt(text, icon)
+    if text == shown then return end
+    shown = text
     pcall(function()
-        if text then exports.fsx_lib:showTextUI(text, { icon = 'pin' }) else exports.fsx_lib:hideTextUI() end
+        if text then exports.fsx_lib:showTextUI(text, { icon = icon or 'pin' }) else exports.fsx_lib:hideTextUI() end
     end)
 end
 
 local function setCurrent(p, distance)
     currentDistance = distance
-    if current == p then return end
+    local label = p and p.label
+    local live = type(label) == 'function'
+    if current == p and not (live and GetGameTimer() >= askAt) then return end
     current = p
     if not p then return prompt(nil) end
-    local label = p.label
-    if type(label) == 'function' then label = label(p) end
-    prompt(('[%s] %s'):format(keyName, tostring(label or '')))
+    if live then
+        askAt = GetGameTimer() + LABEL_MS
+        label = label(p)
+    end
+    prompt(('[%s] %s'):format(keyName, tostring(label or '')), p.icon)
+end
+
+local function mark(p, distance)
+    local look = FSXPoints.look
+    local m = FSXKit.marker('point', type(p.marker) == 'table' and p.marker or look)
+    local c = FSXKit.point(p.coords)
+    -- The arrow floats at the player's height, so not through somebody who
+    -- stands there; a cylinder or ring lies on the ground.
+    local floats = m.type == 2
+    if floats and distance <= INSIDE then return end
+    local z = floats and c.z or FSXKit.markerZ(m, c.z - 1.0)
+    FSX.client.drawMarker({ coords = { x = c.x, y = c.y, z = z }, type = m.type, size = { m.width, m.width, m.height }, colour = look.colour or FSXKit.markerColour(170), rotate = look.rotate })
 end
 
 local function near(p, radius, distance)
     local visible = not p.visible or p.visible(p)
-    if visible and p.marker ~= false then
-        local look = FSXPoints.look
-        local m = FSXKit.marker('point', type(p.marker) == 'table' and p.marker or look)
-        local c = FSXKit.point(p.coords)
-        -- The arrow and the like float at the player's height; a cylinder or ring lies on the ground.
-        local z = m.type == 2 and c.z or FSXKit.markerZ(m, c.z - 1.0)
-        FSX.client.drawMarker({ coords = { x = c.x, y = c.y, z = z }, type = m.type, size = { m.width, m.width, m.height }, colour = look.colour or FSXKit.markerColour(170), rotate = look.rotate })
-    end
-    if visible and distance <= radius then
+    if visible and p.marker ~= false then mark(p, distance) end
+    if visible and distance <= radius and not IsNuiFocused() then
         if not current or current == p or distance < currentDistance then setCurrent(p, distance) end
     elseif current == p then
         setCurrent(nil)
@@ -104,6 +120,6 @@ function FSXPoints.key(key, label)
     RegisterKeyMapping(command, label or RES, 'keyboard', keyName)
 end
 
-AddEventHandler('onClientResourceStop', function(name)
+AddEventHandler('onResourceStop', function(name)
     if name == RES and current then prompt(nil) end
 end)

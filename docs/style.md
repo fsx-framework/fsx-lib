@@ -49,7 +49,7 @@ fsx_lib serves its kit to every NUI page. Every file is in its `files` list, and
 | `<fsx-progress label hint>` | A timed action's bar: `start(ms, { label, elapsed })` fills it in one linear transform animation, `finish()` fills it, `cancel(text)` stops it, `reset()` forgets it. The host's `state` is `running`, `done` or `cancelled` |
 | `<fsx-prompt key text icon icon-color icon-animation>` | A help prompt: a key cap in the accent colour, an optional glyph and the action, for example `key="E" text="Open the pier locker"`. `key` takes a key name or code (`E`, `KeyE`, `Escape`); without one there is no cap |
 | `<fsx-progress-circle label hint>` | The progress ring, with the same `start`, `finish`, `cancel` and `reset` as `<fsx-progress>`. A pie timer of transform and opacity animations |
-| `<fsx-input-dialog>` | A form: `open({ title, fields, allowCancel, size, clock })` (field types as in [Forms](ui.md#forms)). Emits `fsx-submit` `{ values }` and `fsx-cancel`; set `problem` to show a message. `lib/form.js` has its rules |
+| `<fsx-input-dialog>` | A form: `open({ title, fields, allowCancel, labels, size, clock })` (field types as in [Forms](ui.md#forms)). Emits `fsx-submit` `{ values }` and `fsx-cancel`; set `problem` to show a message. `lib/form.js` has its rules |
 | `<fsx-context-menu>` | `menu = { title, back, canClose, options }`. Emits `fsx-select` `{ index }` (1-based), `fsx-back`, `fsx-close` |
 | `<fsx-list-menu>` | `menu = { title, index, options }` with values and checkboxes. Emits `fsx-move`, `fsx-scroll`, `fsx-check`, `fsx-select` and `fsx-close` (`lib/listmenu.js`) |
 | `<fsx-radial-menu>` | `menu = { back, items }`. Emits `fsx-select` `{ index }`, `fsx-back`, `fsx-close`. Paging and pointer sectors in `lib/radial.js` |
@@ -70,9 +70,9 @@ fsx_lib serves its kit to every NUI page. Every file is in its `files` list, and
 
 Menus, toasts, prompts and the radial menu take a glyph name as `icon`. They are in `lib/glyphs.js`:
 
-`info`, `check`, `warning`, `error`, `close`, `chevron-right`, `chevron-left`, `back`, `more`, `plus`, `minus`, `search`, `list`, `car`, `house`, `user`, `users`, `gear`, `box`, `money`, `phone`, `key`, `wrench`, `pin`, `map`, `lock`, `bell`, `star`, `cart`, `briefcase`, `clipboard`, `door`, `fuel`, `shirt`, `chat` and `id-card`.
+`info`, `check`, `warning`, `error`, `close`, `chevron-right`, `chevron-left`, `back`, `more`, `plus`, `minus`, `search`, `list`, `car`, `house`, `user`, `users`, `gear`, `box`, `money`, `phone`, `key`, `wrench`, `pin`, `map`, `lock`, `bell`, `star`, `cart`, `briefcase`, `clipboard`, `door`, `fuel`, `shirt`, `chat`, `id-card`, `drop`, `bolt`, `power`, `hash`, `clock`, `cash`, `bank`, `eye`, `eye-off`, `anchor`, `mic`, `hand`, `card`, `bag`, `handcuffs`, `trash`, `food`, `medical`, `leaf`, `fire`, `gun`, `crosshair`, `dice`, `bed`, `spray`, `hammer`, `truck`, `bike`, `ship`, `plane`, `pen`, `file`, `book`, `camera`, `video`, `music`, `globe`, `compass`, `flag`, `tag`, `gem`, `gift`, `skull`, `bomb`, `mask`, `paw`, `fish`, `cloud`, `sun`, `moon`, `calendar`, `chart`, `wifi`, `smile`, `circle`, `toggle-on`, `toggle-off`, `arrow-right`, `arrow-up`, `arrow-down`, `move`, `rotate`, `link`, `play` and `pause`.
 
-The item and HUD icons (`water`, `bread`, `bandage`, `heart`, `shield`, `hunger`, `thirst`) work as well. An unknown name shows no glyph; the radial menu shows the label's first letter instead.
+The item and HUD icons (`water`, `bread`, `bandage`, `heart`, `shield`, `hunger`, `thirst`) work as well. So do Font Awesome names, alone or as a class list: `'fas fa-car'` shows `car`, and `'fa-solid fa-screwdriver-wrench'` shows `wrench`. They are in `lib/names.js`. An unknown name shows no glyph; the radial menu shows the label's first letter instead.
 
 ### The look
 

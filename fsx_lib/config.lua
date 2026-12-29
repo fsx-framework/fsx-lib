@@ -32,8 +32,8 @@ Config = {
         cancelLabel = 'Cancel the current action',
     },
     input = {
-        fields = 20, -- most fields in one input dialog
-        options = 50, -- most options in a select
+        fields = 40, -- most fields in one input dialog
+        options = 200, -- most options in a select
         textBytes = 1000, -- longest input and text area
         areaBytes = 4000,
     },

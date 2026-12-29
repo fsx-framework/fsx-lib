@@ -47,14 +47,16 @@ export function progressSpan(duration, elapsed = 0) {
 
 const NAMES = new Map([
   ['escape', 'Esc'], ['esc', 'Esc'], ['control', 'Ctrl'], ['ctrl', 'Ctrl'], ['shift', 'Shift'], ['alt', 'Alt'],
-  ['enter', 'Enter'], ['return', 'Enter'], ['space', 'Space'], ['tab', 'Tab'], ['backspace', 'Back'],
+  ['menu', 'Alt'], ['enter', 'Enter'], ['return', 'Enter'], ['space', 'Space'], ['tab', 'Tab'], ['backspace', 'Back'],
+  ['capslock', 'Caps'], ['capital', 'Caps'], ['pageup', 'PgUp'], ['pagedown', 'PgDn'], ['insert', 'Ins'], ['delete', 'Del'],
   ['arrowup', '\u2191'], ['arrowdown', '\u2193'], ['arrowleft', '\u2190'], ['arrowright', '\u2192'],
 ]);
 
 /**
  * A short key cap for a key name: "e" and "KeyE" become "E", "Digit1"
- * becomes "1", "F2" stays, "Escape" is "Esc". Anything else is cut to 6
- * letters, digits or symbols; nothing usable gives "?".
+ * becomes "1", "F2" stays, "Escape" is "Esc", "Left Alt" and "LMENU" are
+ * "Alt". Anything else is cut to 6 letters, digits or symbols; nothing
+ * usable gives "?".
  * @param {unknown} key
  * @returns {string}
  */
@@ -62,7 +64,8 @@ export function keyLabel(key) {
   if (typeof key !== 'string') return '?';
   if (key === ' ') return 'Space';
   const raw = key.trim();
-  const named = NAMES.get(raw.toLowerCase());
+  const plain = raw.toLowerCase().replace(/[\s_]/g, '').replace(/^(?:left|right|l|r)(?=(?:alt|menu|ctrl|control|shift)$)/, '');
+  const named = NAMES.get(plain);
   if (named) return named;
   const code = /^(?:Key|Digit|Numpad)([A-Za-z0-9])$/.exec(raw);
   if (code) return code[1].toUpperCase();

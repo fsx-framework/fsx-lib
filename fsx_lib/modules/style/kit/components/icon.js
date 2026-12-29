@@ -2,8 +2,8 @@
 // SVG nodes for an item picture from lib/icons.js. Built element by
 // element with createElementNS from fixed data: no markup is parsed.
 
-import { glyphFor } from '../lib/glyphs.js';
 import { iconFor } from '../lib/icons.js';
+import { glyphOf } from '../lib/names.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -39,7 +39,8 @@ export function iconElement(name) {
 }
 
 /**
- * An <svg> for an interface glyph or an item icon (lib/glyphs.js), with
+ * An <svg> for an interface glyph, an item icon or another name for one
+ * (lib/names.js), with
  * `color` ('#rrggbb') as its pen and `motion` (MOTIONS) when given, or null
  * when there is none.
  * @param {unknown} name
@@ -48,7 +49,7 @@ export function iconElement(name) {
  * @returns {SVGSVGElement|null}
  */
 export function glyphElement(name, color, motion) {
-  const svg = draw(glyphFor(name));
+  const svg = draw(glyphOf(name));
   if (svg && typeof color === 'string' && /^#[0-9a-fA-F]{6}$/.test(color)) svg.style.setProperty('color', color);
   if (svg && MOTIONS.includes(motion)) svg.setAttribute('class', `icon ${motion}`);
   return svg;

@@ -141,6 +141,6 @@ function FSXRoutes.quit()
     CreateThread(function() FSXBase.call('route.quit') end)
 end
 
-AddEventHandler('onClientResourceStop', function(name)
+AddEventHandler('onResourceStop', function(name)
     if name == RES then clear() end
 end)

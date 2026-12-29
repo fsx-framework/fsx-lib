@@ -8,7 +8,7 @@
 import { matching } from '../lib/select.js';
 import { define, emit, h, shadow } from './base.js';
 
-const SHOWN = 50;
+const SHOWN = 200;
 
 const CSS = `
 :host { display: block; }

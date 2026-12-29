@@ -23,7 +23,7 @@ end
 --- colour?, place? }`. Returns true when shown.
 local function show(text, options)
     options = type(options) == 'table' and options or {}
-    local clean = FSXText.label(text, 120)
+    local clean = FSXText.label(text, 240)
     if not clean then
         return false
     end
@@ -36,7 +36,7 @@ local function show(text, options)
     local view = {
         text = clean,
         key = FSXText.label(options.key, 12) or key,
-        icon = FSXText.name(options.icon, 32),
+        icon = FSXText.icon(options.icon),
         position = EDGES[options.position] and options.position or 'right-center',
         iconColor = FSXText.colour(options.iconColor),
         iconAnimation = FSXText.motion(options.iconAnimation),

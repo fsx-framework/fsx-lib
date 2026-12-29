@@ -89,15 +89,17 @@ function FSXKit.copy(v)
     return out
 end
 
---- Money as text from minor units: 12345 -> "$123.45".
+--- Money as text from minor units: 1234500 -> "$12,345". Cents show only
+--- when there are any: 1234550 -> "$12,345.50".
 function FSXKit.money(minor, digits, symbol)
     minor = FSXKit.int(minor) or 0
     digits = digits or 2
     local sign = minor < 0 and '-' or ''
     minor = math.abs(minor)
-    if digits == 0 then return ('%s%s%d'):format(sign, symbol or '$', minor) end
-    local unit = 10 ^ digits
-    return ('%s%s%d.%0' .. digits .. 'd'):format(sign, symbol or '$', minor // unit, minor % unit)
+    local unit = math.tointeger(10 ^ digits)
+    local text = tostring(minor // unit):reverse():gsub('(%d%d%d)', '%1,'):reverse():gsub('^,', '')
+    if minor % unit ~= 0 then text = ('%s.%0' .. digits .. 'd'):format(text, minor % unit) end
+    return sign .. (symbol or '$') .. text
 end
 
 --- A weighted pick from `{ { weight = n, ... }, ... }` with a roll in

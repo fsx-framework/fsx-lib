@@ -1,7 +1,7 @@
 # fsx_lib
 
 <p>
-  <a href="https://github.com/fsx-framework/fsx-lib/releases/latest"><img src="https://img.shields.io/github/v/release/fsx-framework/fsx-lib?style=flat-square&labelColor=000000&color=CB0219&label=Version" alt="Latest version"></a>
+  <a href="https://github.com/fsx-framework/fsx-lib/releases/latest"><img src="https://img.shields.io/badge/Release-v0.2.0-CB0219?style=flat-square&labelColor=000000" alt="Release: v0.2.0"></a>
   <a href="https://github.com/fsx-framework/fsx-core"><img src="https://img.shields.io/badge/FSX_Core-1.0+-CB0219?style=flat-square&labelColor=000000" alt="FSX Core: 1.0+"></a>
   <a href="https://docs.fivem.net/docs/"><img src="https://img.shields.io/badge/FiveM-cerulean-F40552?style=flat-square&labelColor=000000&logo=fivem&logoColor=white" alt="FiveM: cerulean"></a>
   <a href="docs/modules.md"><img src="https://img.shields.io/badge/Lua-5.4-2C2D72?style=flat-square&labelColor=000000&logo=lua&logoColor=white" alt="Lua: 5.4"></a>
@@ -11,7 +11,7 @@
 
 The shared library of the FSX packages: menus, prompts and progress bars, one look for every screen, and helpers for the things most packages do, such as "press E" places, taking items, paying for work, routes and work vehicles.
 
-Every FSX package needs `fsx_core` and `fsx_lib`. Other packages are optional.
+Most FSX packages need `fsx_core` and `fsx_lib`. Other packages are optional.
 
 Colours, positions, sizes, keys and markers are lines in `settings.cfg`.
 

@@ -29,7 +29,7 @@ Client functions are exports: `exports.fsx_lib:toast(...)`. [From the server](#f
 - In a vehicle, the screen stays open while the player sits in it.
 - This happens on the player's computer. Check on the server that the player is near enough before it gives or sells something.
 
-**Icons** are names from [this list](style.md#icons). `iconColor` is `#rrggbb`, and `iconAnimation` is `spin`, `pulse`, `bounce` or `shake`.
+**Icons** are names from [this list](style.md#icons), or Font Awesome names such as `'fas fa-car'`. `iconColor` is `#rrggbb`, and `iconAnimation` is `spin`, `pulse`, `bounce` or `shake`.
 
 ## Notifications
 
@@ -107,6 +107,7 @@ exports.fsx_lib:isProgressActive() -- true or false
 | `anim` | `{ dict, clip, flag? = 49, blendIn?, blendOut?, playbackRate?, duration?, lock? = { x, y, z } }` or `{ scenario, playEnter? }`. With `duration` it plays once for that long |
 | `prop` | `{ model, bone? = 60309, pos?, rot?, order? = 0 to 5 }` or a list of up to 3. `pos` and `rot` are vectors or `{ x, y, z }` |
 | `shareProps` | `false`: only the player sees the prop |
+| `showWeapon` | `true`: the drawn weapon stays in the hand. Otherwise it is out of sight while `anim` or `prop` plays |
 
 - One action runs at a time.
 - Assets load first, for at most `progress.assetMs` each. A missing dictionary or model is skipped, and the bar runs anyway.
@@ -122,6 +123,7 @@ exports.fsx_lib:hideTextUI()
 ```
 
 - A leading `[KEY]` becomes the key cap. `options.key` sets the cap directly.
+- The text is up to 240 bytes.
 - `position` or `place` moves it. `position` is `right-center` (default), `left-center`, `top-center` or `bottom-center`. `icon` is a glyph name, with `iconColor` and `iconAnimation`.
 - It can be called in a loop. The same text is sent once.
 - It never takes focus, and it hides when the resource that showed it stops.
@@ -147,7 +149,7 @@ if not values then return end -- cancelled or closed
 local plate, price = values[1], values[2]
 ```
 
-`inputDialog(title, fields, { allowCancel? = true, size?, distance?, colour?, place? })` waits and returns one value per field, or `nil` when the player cancelled or the dialog was closed. `closeInputDialog()` closes it. `size` is `s`, `m`, `l` or `xl`; `xl` has two columns.
+`inputDialog(title, fields, { allowCancel? = true, labels? = { confirm, cancel }, size?, distance?, colour?, place? })` waits and returns one value per field, or `nil` when the player cancelled or the dialog was closed. `closeInputDialog()` closes it. `size` is `s`, `m`, `l` or `xl`; `xl` has two columns.
 
 | Type | Settings | Value |
 |---|---|---|
@@ -155,7 +157,7 @@ local plate, price = values[1], values[2]
 | `textarea` | `minLength`, `maxLength` (default 1000), `default` | Trimmed text with its line breaks, or `nil` |
 | `number` | `min`, `max`, `precision` (0-4 decimals, default 0), `default` | A number (an integer for precision 0), or `nil` |
 | `slider` | `min` (0), `max` (100), `step` (1), `default` | A number on the step |
-| `select` | `options` (strings, integers or `{ value, label }`, up to 50), `default`, `searchable` (the player types to find one) | One option's value, or `nil` |
+| `select` | `options` (strings, integers or `{ value, label }`, up to 200), `default`, `searchable` (the player types to find one) | One option's value, or `nil` |
 | `multi-select` | `options`, `maxSelected`, `default` (a list) | A list of option values |
 | `checkbox` | `checked` or `default` | `true` or `false`. `required` means it must be ticked |
 | `date` | `min`, `max`, `default` (`YYYY-MM-DD`) | `YYYY-MM-DD`, or `nil` |
@@ -225,7 +227,7 @@ exports.fsx_lib:showContext('garage')
 | `showContext(id)`, `hideContext(runOnExit?)` | Show or hide. `true` or `false` |
 | `getOpenContextMenu()` | The shown menu's ID, or `nil` |
 
-- **Menu fields:** `id`, `title`, `menu` (the parent, for the back button), `canClose` (default true), `distance`, `onExit`, `onBack`, and `options`. `options` is a list, or a map of title = option shown in title order.
+- **Menu fields:** `id`, `title`, `menu` (the parent, for the back button), `canClose` (default true), `distance`, `onExit`, `onBack`, and `options`. `options` is a list of up to 200, or a map of title = option shown in title order.
 - **Option fields:**
   - `title` (required), `description` (line breaks kept), `icon`, `iconColor` (`#rrggbb`), `iconAnimation`, `progress` (0-100) and `progressColour`;
   - `image`: a picture beside the option, `nui://<package>/<file>` or an `https` address;
@@ -383,7 +385,7 @@ end)
 | `FSXUI.notify(source, toast)` | `true`, or `nil, 'INVALID_ARGUMENT'`. Does not wait |
 | `FSXUI.hideNotify(source, id)` | `true`, or `nil, 'INVALID_ARGUMENT'` |
 | `FSXUI.progress(source, spec)`, `FSXUI.progressCircle(source, spec)` | `true`, or `false, reason` |
-| `FSXUI.inputDialog(source, title, fields, { allowCancel?, timeout?, size?, colour?, place? })` | The values, or `nil, reason` |
+| `FSXUI.inputDialog(source, title, fields, { allowCancel?, labels?, timeout?, size?, colour?, place? })` | The values, or `nil, reason` |
 | `FSXUI.alertDialog(source, spec)` (`spec.timeout` too) | `'confirm'` or `'cancel'`, or `nil, reason` |
 
 - **Answers:** the server checks a form's values against its fields, and a progress action against its duration. An answer that does not fit gives `INVALID_REPLY`.
